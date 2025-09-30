@@ -17,12 +17,9 @@
  #include <exception>
  #include "Log.h"
  
- using namespace std;
- 
- // Forward declaration
- class EventLoop;
- 
- namespace kt {
+ namespace executor {
+    // Forward declaration
+    class EventLoop;
  
  /**
   * @class State
@@ -306,7 +303,7 @@
      std::shared_ptr<EventLoop> m_errorLooper;                /**< EventLoop for error handler execution */
  };
  
- } // namespace kt
+ } // namespace executor
  
  // Include template implementations
  #include "State.tpp"

@@ -12,6 +12,7 @@
 #include <algorithm>
 
 using namespace std::chrono_literals;
+using namespace executor;
 
 class TimerLoadTest {
 private:

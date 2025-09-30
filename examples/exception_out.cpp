@@ -21,8 +21,9 @@ Những lỗi này sẽ làm chương trình dừng ngay lập tức, không tru
 #include <chrono>
 #include <vector>
 #include <stdexcept>
+using namespace executor;
 
-kt::Promise<int> fetchData(std::shared_ptr<EventLoop> looper) {
+Promise<int> fetchData(std::shared_ptr<EventLoop> looper) {
     auto promise = looper->createPromise<int>();
     looper->post([promise]() mutable {
         std::cout << "Start fetching..." << std::endl;

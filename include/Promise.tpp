@@ -12,7 +12,7 @@
  #include "Promise.h"
  #include "State.h"
  
- namespace kt {
+ namespace executor {
  
  // ========== Template implementation for Promise<tValue> ==========
  
@@ -276,6 +276,6 @@
      return nextPromise;
  }
  
- } // namespace kt
+ } // namespace executor
  
  #endif // PROMISE_TPP

@@ -1,11 +1,15 @@
 #include <iostream>
 #include <string>
-using namespace std;
+
 #pragma once
+
+namespace executor {
 
 class RefBase 
 {
 public:
 	int id;
-	string method;
+	std::string method;
 };
+
+} // namespace executor

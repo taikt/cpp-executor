@@ -15,12 +15,13 @@
  #include <type_traits>
  
  // Forward declarations only
- namespace kt {
-     template<typename T> class Promise;
+ namespace executor {
+    class EventLoop;
+    template<typename T> class Promise;
  }
- class EventLoop;
  
- namespace kt {
+ 
+ namespace executor {
  
  /**
   * @class CpuTaskTimeoutException
@@ -265,7 +266,7 @@
      CpuTaskExecutor& operator=(const CpuTaskExecutor&) = delete;
  };
  
- } // namespace kt
+ } // namespace 
  
  // Include template implementations
  #include "CpuTaskExecutor.tpp"

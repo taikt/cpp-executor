@@ -12,7 +12,7 @@
  #include "State.h"
  #include "EventLoop.h"
  
- namespace kt {
+ namespace executor {
  
  /**
   * @brief Set the promise value and execute continuation if available
@@ -251,6 +251,6 @@
      }
  }
  
- } // namespace kt
+ } // namespace executor
  
  #endif // STATE_TPP

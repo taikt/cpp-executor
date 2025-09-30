@@ -8,6 +8,8 @@
 using namespace std;
 #include <string>
 
+namespace executor {
+
 EventQueue::EventQueue() :
         mCurrentMessage(NULL),
         mStarted(false), mQuit(false)
@@ -181,13 +183,11 @@ int64_t EventQueue::uptimeMicros()
     return dur.count();
 }
 
-template<typename T>
-kt::Promise<T> EventQueue::enqueuePromise() {
-    kt::Promise<T> promise;
-    return promise;
-}
+
 
 // Explicit instantiations
-template kt::Promise<int> EventQueue::enqueuePromise<int>();
-template kt::Promise<void> EventQueue::enqueuePromise<void>();
-template kt::Promise<std::string> EventQueue::enqueuePromise<std::string>();
+template executor::Promise<int> executor::EventQueue::enqueuePromise<int>();
+template executor::Promise<void> executor::EventQueue::enqueuePromise<void>();
+template executor::Promise<std::string> executor::EventQueue::enqueuePromise<std::string>();
+
+} // namespace executor
