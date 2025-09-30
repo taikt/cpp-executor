@@ -47,7 +47,7 @@ Executor Framework is a modern event loop framework designed to efficiently and 
 
 ### System Overview
 
-<img src="doc/design/executor/system_overview.png" alt="System Overview" width="700"/>
+<img src="system_overview.png" alt="System Overview" width="700"/>
 
 ### Thread Model
 
