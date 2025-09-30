@@ -62,6 +62,8 @@
   * @note Result callbacks execute in specified EventLoop thread context
   * @note std::future is intentionally not waited on - Promise provides coordination
   * @warning Avoid capturing EventLoop or other event loop objects in func
+  * 
+  * @see \ref executor::CpuTaskExecutor "CpuTaskExecutor", \ref executor::Promise "Promise", \ref executor::EventLoop "EventLoop"
   */
  template<typename Func>
  auto CpuTaskExecutor::executeAsync(std::shared_ptr<EventLoop> resultLooper,
@@ -155,6 +157,8 @@
   * @note Timed-out tasks continue running but results are discarded
   * @note CpuTaskTimeoutException provides timeout duration information
   * @warning Long-running tasks may continue executing after timeout
+  * 
+  * @see \ref executor::CpuTaskTimeoutException "CpuTaskTimeoutException", \ref executor::Promise "Promise", \ref executor::EventLoop "EventLoop"
   */
  template<typename Func>
  auto CpuTaskExecutor::executeAsync(std::shared_ptr<EventLoop> resultLooper,
