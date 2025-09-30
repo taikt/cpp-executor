@@ -69,44 +69,49 @@ Main Thread              Event Loop Thread           CPU-bound Task thread
 
 ### 1. Function Posting & Promise
 
-| Category           | API Name                                 | Description                                                        |
-|--------------------|------------------------------------------|--------------------------------------------------------------------|
-| Function Posting   | `post(func, args...)`                    | Post task to event loop, returns `std::future`                     |
-|                    | [`postDelayed(delayMs, func, args...)`](https://taikt.github.io/executor/classswt_1_1EventLoop.html#a49498e5f8dc94c812bae2fda76ad2b37)    | Post delayed task, returns `std::future`                           |
-|                    | `postWithTimeout(func, timeout_ms)`      | Post task with timeout, returns `Timer`                            |
-| Promise            | `createPromise<T>()`                     | Create manual promise                                              |
-|                    | `postWork(func)`                         | Run CPU-bound task, returns `Promise`                              |
-|                    | `postWork(func, timeout)`                | Run CPU-bound task with timeout                                    |
-|                    | `Promise::set_value(value)`              | Fulfill promise                                                    |
-|                    | `Promise::then(callback)`                | Chain callback on success                                          |
-|                    | `Promise::catchError(callback)`          | Chain error handler                                                |
+<!-- 
+  For Doxygen-generated documentation, use \ref for hyperlinks.
+  If this README is processed by Doxygen, these will be clickable links.
+-->
+
+| Category           | API Name                                                                                                   | Description                                                        |
+|--------------------|-----------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
+| Function Posting   | \ref executor::EventLoop::post "post(func, args...)"                                                            | Post task to event loop, returns `std::future`                     |
+|                    | \ref executor::EventLoop::postDelayed "postDelayed(delayMs, func, args...)"                                     | Post delayed task, returns `std::future`                           |
+|                    | \ref executor::EventLoop::postWithTimeout "postWithTimeout(func, timeout_ms)"                                   | Post task with timeout, returns `Timer`                            |
+| Promise            | \ref executor::EventLoop::createPromise "createPromise<T>()"                                                    | Create manual promise                                              |
+|                    | \ref executor::EventLoop::postWork "postWork(func)"                                                             | Run CPU-bound task, returns `Promise`                              |
+|                    | \ref executor::EventLoop::postWork "postWork(func, timeout)"                                                    | Run CPU-bound task with timeout                                    |
+|                    | \ref executor::Promise::set_value "Promise::set_value(value)"                                                  | Fulfill promise                                                    |
+|                    | \ref executor::Promise::then "Promise::then(callback)"                                                         | Chain callback on success                                          |
+|                    | \ref executor::Promise::catchError "Promise::catchError(callback)"                                             | Chain error handler                                                |
 
 ---
 
 ### 2. Timer & Timer Control
 
-| Category      | API Name                        | Description                                 |
-|---------------|---------------------------------|---------------------------------------------|
-| Timer         | `addTimer(cb, delay)`           | One-shot timer                              |
-|               | `addPeriodicTimer(cb, interval)`| Periodic timer                              |
-| Timer Control | `Timer::cancel()`               | Cancel timer                                |
-|               | `Timer::isActive()`             | Check if timer is active                    |
-|               | `Timer::restart(delay)`         | Restart timer                               |
+| Category      | API Name                                              | Description                                 |
+|---------------|-------------------------------------------------------|---------------------------------------------|
+| Timer         | \ref executor::EventLoop::addTimer "addTimer(cb, delay)"    | One-shot timer                              |
+|               | \ref executor::EventLoop::addPeriodicTimer "addPeriodicTimer(cb, interval)" | Periodic timer                  |
+| Timer Control | \ref executor::Timer::cancel "Timer::cancel()"             | Cancel timer                                |
+|               | \ref executor::Timer::isActive "Timer::isActive()"         | Check if timer is active                    |
+|               | \ref executor::Timer::restart "Timer::restart(delay)"      | Restart timer                               |
 
 ---
 
 ### 3. Message & Handler
 
-| Category           | API Name                                 | Description                                |
-|--------------------|------------------------------------------|--------------------------------------------|
-| Message Creation   | `obtainMessage()`                        | Create empty message                       |
-|                    | `obtainMessage(what, ...)`               | Create message with code/args              |
-| Message Sending    | `sendMessage(msg)`                       | Send message immediately                   |
-|                    | `sendMessageDelayed(msg, delay)`         | Send message after delay                   |
-| Message Management | `hasMessages(what)`                      | Check if messages exist                    |
-|                    | `removeMessages(what)`                   | Remove messages                            |
-| Processing         | `dispatchMessage(msg)`                   | Dispatch to handler                        |
-|                    | `handleMessage(msg)`                     | Override to process message                |
+| Category           | API Name                                              | Description                                |
+|--------------------|------------------------------------------------------|--------------------------------------------|
+| Message Creation   | \ref executor::Handler::obtainMessage "obtainMessage()"   | Create empty message                       |
+|                    | \ref executor::Handler::obtainMessage "obtainMessage(what, ...)" | Create message with code/args      |
+| Message Sending    | \ref executor::Handler::sendMessage "sendMessage(msg)"    | Send message immediately                   |
+|                    | \ref executor::Handler::sendMessageDelayed "sendMessageDelayed(msg, delay)" | Send message after delay         |
+| Message Management | \ref executor::Handler::hasMessages "hasMessages(what)"   | Check if messages exist                    |
+|                    | \ref executor::Handler::removeMessages "removeMessages(what)" | Remove messages                      |
+| Processing         | \ref executor::Handler::dispatchMessage "dispatchMessage(msg)" | Dispatch to handler                  |
+|                    | \ref executor::Handler::handleMessage "handleMessage(msg)" | Override to process message           |
 
 ---
 
