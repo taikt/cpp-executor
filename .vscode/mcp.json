@@ -14,9 +14,6 @@
         "req_dir": "/path/to/workspace/src/codefun/tsu/project/spec/regulation",
         "framework_dir": "/path/to/workspace/src/tsu/nad/project/src/servicelayer/core/framework/utils"
       }
-    },
-    "markitdown": {
-      "command": "/path/to/workspace/src/markitdown/mcp/venv/bin/markitdown-mcp"
     }
   }
 }
