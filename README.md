@@ -1,13 +1,18 @@
 # Executor Framework
 
+![Executor Framework](docs/assets/social-preview.png)
+
+English · [简体中文](docs/i18n/README.zh-CN.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md) · [Français](docs/i18n/README.fr.md) · [Português (BR)](docs/i18n/README.pt-BR.md) · [Türkçe](docs/i18n/README.tr.md) · [Bahasa Indonesia](docs/i18n/README.id.md) · [Español](docs/i18n/README.es.md) · [Tiếng Việt](docs/i18n/README.vi.md)
+
+> A high-performance C++20 event loop framework — thread-safe messages, timers, promises and coroutines in one modern library.
+
 [![Build Status](https://github.com/taikt/executor/actions/workflows/build.yml/badge.svg)](https://github.com/taikt/executor/actions/workflows/build.yml)
 [![Documentation](https://github.com/taikt/executor/actions/workflows/docs.yml/badge.svg)](https://taikt.github.io/executor/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](https://en.cppreference.com/w/cpp/20)
+[![CMake](https://img.shields.io/badge/CMake-3.12%2B-064f8c.svg)](https://cmake.org/)
 
-**Advanced C++ Event Loop Framework for High-Performance Asynchronous Task Management with Coroutines**
-
-CppTaskFlow Framework is a modern event loop framework designed to efficiently and safely manage asynchronous tasks. The framework provides a flexible architecture for handling messages, timers, promises, and coroutines in multi-threaded C++ applications.
+Executor Framework is a modern event loop framework designed to efficiently and safely manage asynchronous tasks. It provides a flexible architecture for handling messages, timers, promises, and coroutines in multi-threaded C++ applications.
 
 ## Table of Contents
 
@@ -427,8 +432,8 @@ int main() {
 ### Build Instructions
 
 ```bash
-git clone https://github.com/taikt/cpp_taskflow.git
-cd cpp_taskflow
+git clone https://github.com/taikt/executor.git
+cd executor
 mkdir build && cd build
 cmake -DCMAKE_CXX_STANDARD=20 ..
 make -j$(nproc)
@@ -474,42 +479,19 @@ ctest --verbose
 
 ## Contributing
 
-- **C++20 standard compliance**
-- **Google C++ Style Guide**
-- **Comprehensive unit tests for new features**
-- **Doxygen documentation for public APIs**
-- **RAII principles and smart pointer usage**
-- **Coroutine safety and best practices**
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, coding conventions and how to build and test before opening a pull request.
+
+In short:
+
+- **C++20 standard compliance** — no compiler-specific extensions in public headers
+- **Google C++ Style Guide** naming and formatting
+- **Unit tests** in `uts/` for every new feature or bug fix
+- **Doxygen comments** for public APIs
+- **RAII and smart pointers** — no owning raw pointers
+- **Coroutine safety** — keep `co_await` objects alive until completion
 
 ---
 
 ## License
 
-MIT License
-
-Copyright (c) 2025 Tran Anh Tai
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
----
-
-**Author**: Tran Anh Tai  
-**Email**: taitrananhvn@gmail.com  
-**Repository**: [https://github.com/taikt/cpp_taskflow](https://github.com/taikt/cpp_taskflow)  
-**Documentation**: [https://taikt.github.io/cpp_taskflow/](https://taikt.github.io/cpp_taskflow/)
+Released under the [MIT License](LICENSE). Free for personal and commercial use.
