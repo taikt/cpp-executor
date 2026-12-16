@@ -510,6 +510,6 @@ SOFTWARE.
 ---
 
 **Author**: Tran Anh Tai  
-**Email**: taitrananhvn@gmail.com (taitrananhvn@gmail.com)  
+**Email**: taitrananhvn@gmail.com  
 **Repository**: [https://github.com/taikt/cpp_taskflow](https://github.com/taikt/cpp_taskflow)  
 **Documentation**: [https://taikt.github.io/cpp_taskflow/](https://taikt.github.io/cpp_taskflow/)

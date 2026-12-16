@@ -1,6 +1,6 @@
 {
     "C_Cpp.codeAnalysis.clangTidy.enabled": true,
-    "C_Cpp.codeAnalysis.clangTidy.path": "/path/to/workspace/src/llvm-build/llvm-project/build/bin/clang-tidy",
+    "C_Cpp.codeAnalysis.clangTidy.path": "/path/to/llvm/bin/clang-tidy",
     "files.associations": {
         "*.inc": "cpp",
         "type_traits": "cpp",
@@ -122,8 +122,8 @@
         "hash_set": "cpp",
         "*.tpp": "cpp"
     },
-    "cmake.sourceDirectory": "/path/to/workspace/src/clang-tidy-custom/src/patch",
-    "codeGuard.reportDirectory": "/path/to/workspace/src/codefun/code_test/report_2",
+    "cmake.sourceDirectory": "/path/to/clang-tidy-custom/src/patch",
+    "codeGuard.reportDirectory": "/path/to/report",
     
     "C_Cpp.default.configurationProvider": "ms-vscode.cpptools",
     "C_Cpp.default.intelliSenseMode": "linux-gcc-x64",

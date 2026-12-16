@@ -1,18 +1,21 @@
 {
   "servers": {
     "codeguard": {
-      "command": "/path/to/workspace/mcp_server/venv/bin/codeguard",
-      "args": ["--transport", "stdio"],
-      "env": {  
-        "premium":"true",   
-        "src_dir": "/path/to/workspace/src/code_test/src",
-        "custom_path": "/path/to/workspace/src/codefun/tmp/CustomRule.md",
+      "command": "/path/to/venv/bin/codeguard",
+      "args": [
+        "--transport",
+        "stdio"
+      ],
+      "env": {
+        "premium": "true",
+        "src_dir": "/path/to/src",
+        "custom_path": "/path/to/rules/CustomRule.md",
         "reset_cache": "true",
-        "prompt_lang": "vi",
-        "report_dir": "/path/to/workspace/src/code_test/report",
-        "module_api": "/path/to/workspace/src/tsu/nad/project/src/servicelayer/core/services",
-        "req_dir": "/path/to/workspace/src/codefun/tsu/project/spec/regulation",
-        "framework_dir": "/path/to/workspace/src/tsu/nad/project/src/servicelayer/core/framework/utils"
+        "prompt_lang": "en",
+        "report_dir": "/path/to/report",
+        "module_api": "/path/to/project/module/api",
+        "req_dir": "/path/to/project/spec",
+        "framework_dir": "/path/to/project/framework"
       }
     }
   }
