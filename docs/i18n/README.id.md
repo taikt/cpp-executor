@@ -6,8 +6,8 @@
 
 > Framework event loop C++20 berperforma tinggi — pesan yang thread-safe, timer, promise, dan coroutine dalam satu library modern.
 
-[![Build Status](https://github.com/taikt/executor/actions/workflows/build.yml/badge.svg)](https://github.com/taikt/executor/actions/workflows/build.yml)
-[![Documentation](https://github.com/taikt/executor/actions/workflows/docs.yml/badge.svg)](https://taikt.github.io/executor/)
+[![Build Status](https://github.com/taikt/cpp-executor/actions/workflows/build.yml/badge.svg)](https://github.com/taikt/cpp-executor/actions/workflows/build.yml)
+[![Documentation](https://github.com/taikt/cpp-executor/actions/workflows/docs.yml/badge.svg)](https://taikt.github.io/cpp-executor/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../../LICENSE)
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](https://en.cppreference.com/w/cpp/20)
 [![CMake](https://img.shields.io/badge/CMake-3.12%2B-064f8c.svg)](https://cmake.org/)
@@ -432,7 +432,7 @@ int main() {
 ### Instruksi Pembangunan
 
 ```bash
-git clone https://github.com/taikt/executor.git
+git clone https://github.com/taikt/cpp-executor.git
 cd executor
 mkdir build && cd build
 cmake -DCMAKE_CXX_STANDARD=20 ..

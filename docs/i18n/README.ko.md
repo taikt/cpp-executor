@@ -6,8 +6,8 @@
 
 > 고성능 C++20 이벤트 루프 프레임워크 — 스레드 안전한 메시지, 타이머, Promise, 코루틴을 하나의 모던 라이브러리에 담았습니다.
 
-[![Build Status](https://github.com/taikt/executor/actions/workflows/build.yml/badge.svg)](https://github.com/taikt/executor/actions/workflows/build.yml)
-[![Documentation](https://github.com/taikt/executor/actions/workflows/docs.yml/badge.svg)](https://taikt.github.io/executor/)
+[![Build Status](https://github.com/taikt/cpp-executor/actions/workflows/build.yml/badge.svg)](https://github.com/taikt/cpp-executor/actions/workflows/build.yml)
+[![Documentation](https://github.com/taikt/cpp-executor/actions/workflows/docs.yml/badge.svg)](https://taikt.github.io/cpp-executor/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../../LICENSE)
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](https://en.cppreference.com/w/cpp/20)
 [![CMake](https://img.shields.io/badge/CMake-3.12%2B-064f8c.svg)](https://cmake.org/)
@@ -432,7 +432,7 @@ int main() {
 ### 빌드 지침
 
 ```bash
-git clone https://github.com/taikt/executor.git
+git clone https://github.com/taikt/cpp-executor.git
 cd executor
 mkdir build && cd build
 cmake -DCMAKE_CXX_STANDARD=20 ..
