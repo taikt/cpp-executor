@@ -60,7 +60,7 @@ TEST_F(HandlerTest, HasMessages) {
     EXPECT_FALSE(handler->hasMessages(TEST1));
 }
 
-// Test removeMessages (hiện tại trả về false, kiểm tra đúng logic)
+// Test removeMessages (currently returns false; verifies correct logic)
 TEST_F(HandlerTest, RemoveMessages) {
     cout << "Testing removeMessages\n";
     EXPECT_FALSE(handler->removeMessages(TEST1));

@@ -1,39 +1,39 @@
-// awaitPost và awaitDelay giải quyết hai nhu cầu khác nhau:
+// awaitPost and awaitDelay solve two different needs:
 
-// 1) thực thi công việc bất đồng bộ ngay khi có thể (awaitPost), và
-// 2) tạm ngưng coroutine cho tới một mốc thời gian nhất định mà không “chiếm” luồng.
-// Khác biệt cốt lõi
+// 1) execute asynchronous work as soon as possible (awaitPost), and
+// 2) suspend the coroutine until a specific point in time without "occupying" the thread.
+// Core difference
 // awaitPost(f):
 
-// Đẩy một hàm/lambda vào EventLoop để thực thi ngay khi looper rảnh.
-// Coroutine tạm suspend, looper chạy f, lấy kết quả, rồi resume coroutine.
-// Thời điểm resume phụ thuộc độ bận của hàng đợi, KHÔNG phụ thuộc một delay bạn chọn.
-// Dùng cho thực thi logic/do tính toán/IO đã sẵn sàng.
+// Push a function/lambda into EventLoop to execute as soon as the looper is free.
+// The coroutine suspends temporarily; the looper runs f, gets the result, then resumes the coroutine.
+// The resume time depends on how busy the queue is, NOT on a delay you choose.
+// Use for executing logic/computation/IO that is already ready.
 // awaitDelay(ms):
 
-// Tạo (hoặc sử dụng) một timer qua TimerManager (timerfd + epoll).
-// Suspend coroutine cho tới khi timer hết hạn (không tiêu tốn CPU, không block looper).
-// Khi timeout xảy ra, looper nhận sự kiện timer và resume coroutine.
-// Dùng để “chờ thời gian”: pacing, debounce, retry với backoff, interval lặp định kỳ, timeout logic.
-// Vì sao cần awaitDelay nếu đã có bất đồng bộ?
-// “Bất đồng bộ” chỉ nói rằng bạn không chờ theo kiểu block thread. Nó KHÔNG cung cấp ngữ nghĩa thời gian. 
-// Các lý do thực tế:
+// Create (or use) a timer via TimerManager (timerfd + epoll).
+// Suspend the coroutine until the timer expires (no CPU consumption, no looper blocking).
+// When the timeout fires, the looper receives the timer event and resumes the coroutine.
+// Use to "wait for time": pacing, debounce, retry with backoff, periodic interval, logic timeout.
+// Why is awaitDelay needed if we already have async?
+// "Asynchronous" only says you do not wait by blocking a thread. It does NOT provide time semantics. 
+// Practical reasons:
 
-// - Pacing / Rate limiting: Giữa hai lần gọi API cần cách nhau X ms.
-// - Retry backoff: Sau khi lỗi, chờ 500 ms rồi thử lại (không block looper bằng sleep).
-// - Timeout: Đợi sự kiện khác xảy ra; nếu quá 1000 ms thì thoát (dùng co_await awaitDelay như một nhánh race).
-// -Thực thi định kỳ: 
-// Vòng lặp coroutine: xử lý → awaitDelay(interval) → lặp lại (ít drift hơn so với tự post + sleep).
-// - Giải phóng luồng: Thay vì std::this_thread::sleep_for trong lambda của awaitPost 
-// (sẽ block thread looper), awaitDelay tách thời gian chờ ra khỏi thực thi, cho phép looper 
-// chạy việc khác trong khi coroutine đang suspend.
-// - Tính đọc dễ dàng: Logic tuần tự: step1(); chờ 200 ms; step2(); tách rõ ràng giữa “làm việc” và “đợi”.
-// - Fairness: Không ứ đọng hàng đợi bởi các lambda chứa sleep; ngủ trong lambda làm trễ mọi thứ sau nó.
-// - Năng lượng/CPU: Timerfd + epoll, kernel đánh thức đúng lúc; sleep bận trong thread looper 
-// sẽ giữ thread lâu và ngăn nhiệm vụ khác.
-// - Kiểm soát drift: Bạn có thể lấy timestamp trước/ sau awaitDelay để bù trừ hoặc điều chỉnh 
-// (ví dụ interval cố định).
-// - Kết hợp dễ với cancellation: Timer có thể bị huỷ nếu coroutine bị destroy trước thời điểm hết hạn.
+// - Pacing / Rate limiting: Two API calls need to be X ms apart.
+// - Retry backoff: After an error, wait 500 ms then retry (without blocking the looper with sleep).
+// - Timeout: Wait for another event; if it takes more than 1000 ms, exit (use co_await awaitDelay as a race branch).
+// - Periodic execution: 
+// Coroutine loop: process → awaitDelay(interval) → repeat (less drift than manual post + sleep).
+// - Free the thread: Instead of std::this_thread::sleep_for inside the awaitPost lambda 
+// (which would block the looper thread), awaitDelay separates waiting time from execution, allowing the looper 
+// to run other work while the coroutine is suspended.
+// - Readability: Sequential logic: step1(); wait 200 ms; step2(); clearly separates "working" and "waiting".
+// - Fairness: Do not clog the queue with lambdas containing sleep; sleeping inside a lambda delays everything after it.
+// - Energy/CPU: Timerfd + epoll, the kernel wakes up at the right time; busy sleeping in the looper thread 
+// would hold the thread longer and block other tasks.
+// - Drift control: You can take a timestamp before/after awaitDelay to compensate or adjust 
+// (e.g. a fixed interval).
+// - Easy to combine with cancellation: The timer can be cancelled if the coroutine is destroyed before the expiry time.
 
 
 #include "EventLoop.h"
@@ -53,18 +53,18 @@ public:
     }
 };
 
-// Coroutine: gọi prepare, chờ một khoảng delay, rồi gọi finish
+// Coroutine: call prepare, wait for a delay, then call finish
 Task<void> demo(std::shared_ptr<EventLoop> looper, std::shared_ptr<Worker> w) {
     std::cout << "[demo] Begin\n";
 
-    // Bước 1
+    // Step 1
     co_await looper->awaitPost([w] { w->prepare(); });
 
-    // Chờ 500 ms (awaitDelay trả về void)
+    // Wait 500 ms (awaitDelay returns void)
     std::cout << "[demo] Waiting 500 ms...\n";
     co_await looper->awaitDelay(500);  // 500 milliseconds
 
-    // Bước 2
+    // Step 2
     co_await looper->awaitPost([w] { w->finish(); });
 
     std::cout << "[demo] Done\n";
@@ -75,9 +75,9 @@ int main() {
     auto worker = std::make_shared<Worker>();
 
     auto t = demo(looper, worker);
-    t.start(); // Task là lazy, phải start
+    t.start(); // Task is lazy, must be started
 
-    // Chờ một chút cho coroutine chạy xong
+    // Wait a bit for the coroutine to finish
     std::this_thread::sleep_for(std::chrono::milliseconds(700));
     return 0;
 }

@@ -8,7 +8,7 @@
 
 using namespace executor;
 
-// Các bước synchronous mô phỏng (được thực thi bên trong looper->post)
+// Simulated synchronous steps (executed inside looper->post)
 int loadConfig() {
     std::cout << "[loadConfig]\n";
     return 5;
@@ -38,7 +38,7 @@ bool saveResult(int metric) {
     return metric > 0;
 }
 
-// Helper: post một hàm synchronous lên looper và trả về Promise<T>
+// Helper: post a synchronous function to the looper and return Promise<T>
 template<typename F>
 auto asyncCall(std::shared_ptr<EventLoop> looper, F&& f)
     -> Promise<decltype(f())>

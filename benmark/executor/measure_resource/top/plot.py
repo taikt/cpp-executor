@@ -7,7 +7,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from datetime import datetime
 
-class TopComparisonVisualizer:  # ✅ Đổi tên class từ HtopComparisonVisualizer
+class TopComparisonVisualizer:  # ✅ Renamed class from HtopComparisonVisualizer
     def __init__(self):
         self.sw_data = None
         self.legacy_data = None
@@ -28,7 +28,7 @@ class TopComparisonVisualizer:  # ✅ Đổi tên class từ HtopComparisonVisua
             print(f"❌ Error loading data: {e}")
             return False
 
-    def create_comparison_plots(self):  # ✅ Đổi tên method
+    def create_comparison_plots(self):  # ✅ Renamed method
         """Create top-style comparison plots"""
         if not self.sw_data or not self.legacy_data:
             print("❌ No data to plot")
@@ -53,14 +53,14 @@ class TopComparisonVisualizer:  # ✅ Đổi tên class từ HtopComparisonVisua
         
         # Save plot
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        filename = f"top_comparison_{timestamp}.png"  # ✅ Đổi tên file
+        filename = f"top_comparison_{timestamp}.png"  # ✅ Renamed file
         plt.savefig(filename, dpi=300, bbox_inches='tight')
         plt.close()
         
         print(f"✅ Top comparison plot saved: {filename}")
         
         # Print detailed comparison
-        self.print_comparison()  # ✅ Đổi tên method
+        self.print_comparison()  # ✅ Renamed method
         
         return True
 
@@ -74,7 +74,7 @@ class TopComparisonVisualizer:  # ✅ Đổi tên class từ HtopComparisonVisua
         ax.plot(sw_times, sw_memory, 'blue', linewidth=2, label='Executor Memory', marker='o', markersize=3)
         ax.plot(legacy_times, legacy_memory, 'red', linewidth=2, label='Legacy Memory', marker='s', markersize=3)
         
-        ax.set_title('Memory Usage Comparison (RSS - top style)', fontweight='bold', fontsize=12)  # ✅ Sửa title
+        ax.set_title('Memory Usage Comparison (RSS - top style)', fontweight='bold', fontsize=12)  # ✅ Fixed title
         ax.set_xlabel('Time (seconds)')
         ax.set_ylabel('Memory Usage (MB)')
         ax.legend()
@@ -103,7 +103,7 @@ class TopComparisonVisualizer:  # ✅ Đổi tên class từ HtopComparisonVisua
         ax.plot(sw_times, sw_cpu, 'green', linewidth=2, label='Executor CPU%', marker='o', markersize=3)
         ax.plot(legacy_times, legacy_cpu, 'orange', linewidth=2, label='Legacy CPU%', marker='s', markersize=3)
         
-        ax.set_title('CPU Usage Comparison (%CPU - top style)', fontweight='bold', fontsize=12)  # ✅ Sửa title
+        ax.set_title('CPU Usage Comparison (%CPU - top style)', fontweight='bold', fontsize=12)  # ✅ Fixed title
         ax.set_xlabel('Time (seconds)')
         ax.set_ylabel('CPU Usage (%)')
         ax.legend()
@@ -132,7 +132,7 @@ class TopComparisonVisualizer:  # ✅ Đổi tên class từ HtopComparisonVisua
         ax.plot(sw_times, sw_threads, 'purple', linewidth=2, label='Executor Threads', marker='o', markersize=3)
         ax.plot(legacy_times, legacy_threads, 'brown', linewidth=2, label='Legacy Threads', marker='s', markersize=3)
         
-        ax.set_title('Thread Count Comparison (THR - top style)', fontweight='bold', fontsize=12)  # ✅ Sửa title
+        ax.set_title('Thread Count Comparison (THR - top style)', fontweight='bold', fontsize=12)  # ✅ Fixed title
         ax.set_xlabel('Time (seconds)')
         ax.set_ylabel('Number of Threads')
         ax.legend()
@@ -161,15 +161,15 @@ class TopComparisonVisualizer:  # ✅ Đổi tên class từ HtopComparisonVisua
         ax.plot(sw_times, sw_virtual, 'cyan', linewidth=2, label='Executor Virtual', marker='o', markersize=3)
         ax.plot(legacy_times, legacy_virtual, 'magenta', linewidth=2, label='Legacy Virtual', marker='s', markersize=3)
         
-        ax.set_title('Virtual Memory Comparison (VIRT - top style)', fontweight='bold', fontsize=12)  # ✅ Sửa title
+        ax.set_title('Virtual Memory Comparison (VIRT - top style)', fontweight='bold', fontsize=12)  # ✅ Fixed title
         ax.set_xlabel('Time (seconds)')
         ax.set_ylabel('Virtual Memory (MB)')
         ax.legend()
         ax.grid(True, alpha=0.3)
 
-    def print_comparison(self):  # ✅ Đổi tên method
+    def print_comparison(self):  # ✅ Renamed method
         """Print top-style comparison summary"""
-        print(f"\n📊 Top-style Framework Comparison")  # ✅ Sửa title
+        print(f"\n📊 Top-style Framework Comparison")  # ✅ Fixed title
         print("=" * 60)
         
         # Memory comparison
@@ -240,28 +240,28 @@ class TopComparisonVisualizer:  # ✅ Đổi tên class từ HtopComparisonVisua
 
 def main():
     if len(sys.argv) != 3:
-        print("Top-style Framework Comparison Tool")  # ✅ Sửa title
-        print(f"Usage: {sys.argv[0]} <sw_result.json> <legacy_result.json>")  # ✅ Sửa tên file
+        print("Top-style Framework Comparison Tool")  # ✅ Fixed title
+        print(f"Usage: {sys.argv[0]} <executor_result.json> <legacy_result.json>")  # ✅ Fixed filename
         print()
-        print("Compare memory, CPU, and thread usage using top-style monitoring")  # ✅ Sửa description
+        print("Compare memory, CPU, and thread usage using top-style monitoring")  # ✅ Fixed description
         print()
         print("Example:")
-        print(f"  {sys.argv[0]} sw_result.json legacy_result.json")  # ✅ Sửa tên file
+        print(f"  {sys.argv[0]} executor_result.json legacy_result.json")  # ✅ Fixed filename
         return 1
     
     sw_file = sys.argv[1]
     legacy_file = sys.argv[2]
     
-    print("🔄 Starting top-style comparison...")  # ✅ Sửa title
+    print("🔄 Starting top-style comparison...")  # ✅ Fixed title
     print(f"Executor file: {sw_file}")
     print(f"Legacy file: {legacy_file}")
     
-    visualizer = TopComparisonVisualizer()  # ✅ Dùng class mới
+    visualizer = TopComparisonVisualizer()  # ✅ Use the new class
     
     if not visualizer.load_data(sw_file, legacy_file):
         return 1
     
-    if visualizer.create_comparison_plots():  # ✅ Dùng method mới
+    if visualizer.create_comparison_plots():  # ✅ Use the new method
         print("\n🎉 Top-style comparison completed successfully!")
         return 0
     else:

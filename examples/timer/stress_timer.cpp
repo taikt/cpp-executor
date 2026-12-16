@@ -9,7 +9,7 @@
 #include <atomic>
 #include <chrono>
 #include <algorithm>
-#include <csignal> // Thêm để dùng signal/SIGINT/SIGTERM
+#include <csignal> // Added to use signal/SIGINT/SIGTERM
 
 using namespace executor;
 
@@ -31,7 +31,7 @@ private:
     // Configurable timeout range
     int max_timeout_sec = 40; // Default 40 seconds
 
-    // Thêm các biến còn thiếu
+    // Add the missing variables
     std::atomic<bool> running{true};
     std::atomic<int> timer_fires{0};
     std::atomic<int> timers_completed{0};
@@ -133,12 +133,12 @@ public:
         std::cout << "📊 File export disabled for CPU monitoring test" << std::endl;
     }
 
-    // Thêm các hàm còn thiếu
+    // Add the missing functions
     void set_stress_mode(bool mode) {
         stress_mode = mode;
     }
 
-    // Hàm mô phỏng công việc nhẹ
+    // Function simulating light work
     void light_cpu_work(int timer_id, int iterations) {
         double dummy = 0.0;
         for (int i = 0; i < iterations * 1000; ++i) {
@@ -146,7 +146,7 @@ public:
         }
     }
 
-    // Hàm chạy test chính - sửa lại để chờ tất cả timer hoàn thành + 10s
+    // Main test function - adjusted to wait for all timers to complete + 10s
     void run_pure_oneshot_test(int initial_timer_count, int max_timeout_sec) {
         test_start_time = std::chrono::steady_clock::now();
         
@@ -154,7 +154,7 @@ public:
 
         std::cout << "⏳ Waiting for all timers to complete..." << std::endl;
         
-        // Chờ đến khi tất cả timer hoàn thành
+        // Wait until all timers have completed
         while (running.load()) {
             std::this_thread::sleep_for(std::chrono::seconds(1));
             
@@ -170,14 +170,14 @@ public:
 
             cleanup_completed_timers();
             
-            // Kiểm tra xem tất cả timer đã hoàn thành chưa
+            // Check whether all timers have completed
             if (active == 0 && timers_created.load() > 0) {
                 std::cout << "✅ All timers completed! Waiting additional 10 seconds before exit..." << std::endl;
                 break;
             }
         }
         
-        // Chờ thêm 10 giây sau khi tất cả timer hoàn thành
+        // Wait an additional 10 seconds after all timers have completed
         for (int i = 10; i > 0; i--) {
             std::cout << "⏰ Exiting in " << i << " seconds..." << std::endl;
             std::this_thread::sleep_for(std::chrono::seconds(1));
@@ -227,7 +227,7 @@ void signal_handler(int signal) {
 }
 
 int main(int argc, char* argv[]) {
-    // Kiểm tra nếu không có tham số thì hiển thị hướng dẫn
+    // If there are no arguments, show usage instructions
     if (argc < 3) {
         std::cout << "Executor Pure One-Shot Timer Test" << std::endl;
         std::cout << "Usage: " << argv[0] << " <timer_count> <max_timeout_sec>" << std::endl;

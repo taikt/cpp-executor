@@ -11,10 +11,10 @@ public:
     TimerManager(std::shared_ptr<Handler> handler);
     ~TimerManager();
 
-    // Đăng ký timer, trả về timer id
+    // Register a timer, returns the timer id
     timer_t startTimer(int messageId, int timeoutMs);
 
-    // Hủy timer
+    // Cancel the timer
     void stopTimer(timer_t timerId);
 
 private:

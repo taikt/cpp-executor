@@ -9,17 +9,17 @@ int main() {
     auto looper = std::make_shared<EventLoop>();
     std::cout << "Timer backend: " << TimerManager::getBackendName() << std::endl;
     
-    // ✅ CORRECT: addTimer với chrono
+    // ✅ CORRECT: addTimer with chrono
     auto timer1 = looper->addTimer([]() {
         std::cout << "Timer 1 fired after 2 seconds!" << std::endl;
     }, 2s);
     
-    // ✅ CORRECT: addPeriodicTimer với chrono
+    // ✅ CORRECT: addPeriodicTimer with chrono
     auto periodicTimer = looper->addPeriodicTimer([]() {
         std::cout << "Periodic tick: " << std::time(nullptr) << std::endl;
     }, 1s);
     
-    // ✅ CORRECT: addTimer với milliseconds
+    // ✅ CORRECT: addTimer with milliseconds
     auto timer2 = looper->addTimer([]() {
         std::cout << "Timer 2 fired!" << std::endl;
     }, 1500);

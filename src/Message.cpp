@@ -147,10 +147,10 @@ bool Message::sendToTarget()
 {
     if (mHandler != NULL) {
         try {
-            // ✅ SAFE: Sử dụng shared_from_this()
+            // ✅ SAFE: Use shared_from_this()
             return mHandler->sendMessage(shared_from_this());
         } catch (const std::bad_weak_ptr& e) {
-            // Message không được tạo từ shared_ptr
+            // Message was not created from a shared_ptr
             std::cerr << "Error: Message not managed by shared_ptr" << std::endl;
             return false;
         }

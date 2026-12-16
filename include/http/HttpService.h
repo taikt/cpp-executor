@@ -11,7 +11,7 @@
 #include <optional>
 #include <cstdint>
 #include <chrono>
-#include <curl/curl.h> // Quan trọng để tránh xung đột typedef
+#include <curl/curl.h> // Important to avoid typedef conflicts
 
 namespace executor::net {
 
@@ -88,7 +88,7 @@ private:
         std::string responseBody;
         std::unordered_map<std::string,std::string> respHeaders;
         std::chrono::steady_clock::time_point startTime;
-        curl_slist* headerList{nullptr}; // để cleanup
+        curl_slist* headerList{nullptr}; // for cleanup
     };
 
     CURLM* multi_{nullptr};

@@ -34,7 +34,7 @@ option(ENABLE_EVENTLOOP_DEBUG "Enable EventLoop debug logging" OFF)
 option(ENABLE_EventQueue_DEBUG "Enable EventQueue debug logging" OFF)
 option(ENABLE_ALL_DEBUG "Enable all debug logging" OFF)
 
-# ✅ FIX: Sửa logic để có thể enable multiple components
+# ✅ FIX: Adjust logic so multiple components can be enabled
 if(ENABLE_ALL_DEBUG)
     add_compile_definitions(
         TIMER_DEBUG_ENABLED=1
@@ -65,14 +65,14 @@ option(ENABLE_HTTP_SERVICE "Build standalone async HttpService using libcurl mul
 
 if(ENABLE_HTTP_SERVICE)
     find_package(CURL REQUIRED)
-    # Thư viện HttpService
+    # HttpService library
     add_library(http_service
         ../src/http/HttpService.cpp
     )
     target_include_directories(http_service PUBLIC ../include)
     target_link_libraries(http_service PRIVATE CURL::libcurl pthread)
     target_compile_definitions(http_service PRIVATE HTTP_SERVICE_VERBOSE=1)
-    # Ví dụ sử dụng (request.cpp)
+    # Usage example (request.cpp)
     add_executable(http_request http/request.cpp ${EXECUTOR_SRC})
     target_link_libraries(http_request PRIVATE http_service)
 

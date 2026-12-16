@@ -8,7 +8,7 @@
 
 namespace executor {
 
-#ifndef TIMER_USE_TIMERFD_EPOLL
+#if defined(TIMER_USE_SIGEV_THREAD)
 // Static members for sigev_thread backend
 std::unordered_map<TimerId, TimerManager*> TimerManager::sTimerManagerMap;
 std::mutex TimerManager::sManagerMapMutex;
@@ -32,9 +32,13 @@ TimerManager::TimerManager(std::weak_ptr<EventLoop> looper)
     // Start timer thread
     mTimerThread = std::thread(&TimerManager::timerThreadFunc, this);
     TIMER_DEBUG("Timer thread started");
-#else
+#elif defined(TIMER_USE_SIGEV_THREAD)
     // Sigev_thread backend doesn't need special initialization
     TIMER_DEBUG("Sigev_thread backend initialized");
+#else
+    // Portable std::thread + condition_variable fallback backend
+    mTimerThread = std::thread(&TimerManager::timerThreadFunc, this);
+    TIMER_DEBUG("Portable timer thread started");
 #endif
 }
 
@@ -49,7 +53,7 @@ TimerManager::~TimerManager() {
         for (auto& [id, timerInfo] : mTimers) {
 #ifdef TIMER_USE_TIMERFD_EPOLL
             close(timerInfo.fd);
-#else
+#elif defined(TIMER_USE_SIGEV_THREAD)
             timer_delete(timerInfo.timer);
             // Remove from global map
             std::lock_guard<std::mutex> mapLock(sManagerMapMutex);
@@ -69,8 +73,14 @@ TimerManager::~TimerManager() {
         close(mEpollFd);
         TIMER_INFO("Epoll fd closed");
     }
-#else
+#elif defined(TIMER_USE_SIGEV_THREAD)
     TIMER_DEBUG("Sigev_thread cleanup completed");
+#else
+    mTimerCv.notify_all();
+    if (mTimerThread.joinable()) {
+        mTimerThread.join();
+        TIMER_DEBUG("Portable timer thread joined");
+    }
 #endif
 }
 
@@ -126,7 +136,7 @@ TimerId TimerManager::createTimer(std::function<void()> callback, uint64_t delay
                           << mTimers.size());
     }
     
-#else
+#elif defined(TIMER_USE_SIGEV_THREAD)
     // Sigev_thread implementation
     // Store timer info first (needed for callback)
     {
@@ -168,6 +178,21 @@ TimerId TimerManager::createTimer(std::function<void()> callback, uint64_t delay
     updateSigevTimer(timer, delay_ms, periodic);
     
     TIMER_DEBUG_STREAM("Created and started sigev timer " << id);
+#else
+    // Portable std::thread + condition_variable fallback implementation
+    {
+        std::lock_guard<std::mutex> lock(mTimersMutex);
+        TimerInfo info;
+        info.callback = std::move(callback);
+        info.periodic = periodic;
+        info.interval_ms = delay_ms;
+        info.id = id;
+        info.cancelled = cancelled;
+        info.nextDue = std::chrono::steady_clock::now() + std::chrono::milliseconds(delay_ms);
+        mTimers[id] = std::move(info);
+    }
+    mTimerCv.notify_all();
+    TIMER_DEBUG_STREAM("Created and scheduled fallback timer " << id);
 #endif
     
     return id;
@@ -315,7 +340,7 @@ void TimerManager::updateTimerFd(int fd, uint64_t delay_ms, bool periodic) {
     }
 }
 
-#else
+#elif defined(TIMER_USE_SIGEV_THREAD)
 
 timer_t TimerManager::createSigevTimer(TimerId id) {
     timer_t timer;
@@ -411,6 +436,78 @@ void TimerManager::sigevTimerCallback(sigval_t sv) {
     }
 }
 
+#else  // TIMER_USE_STD_THREAD_FALLBACK
+
+void TimerManager::timerThreadFunc() {
+    TIMER_DEBUG("Portable timer thread starting...");
+    std::unique_lock<std::mutex> lock(mTimersMutex);
+
+    while (mRunning.load()) {
+        // Drop timers whose external cancellation flag was set
+        for (auto it = mTimers.begin(); it != mTimers.end();) {
+            if (it->second.cancelled && it->second.cancelled->load()) {
+                it = mTimers.erase(it);
+            } else {
+                ++it;
+            }
+        }
+
+        auto now = std::chrono::steady_clock::now();
+        bool hasTimer = false;
+        std::chrono::steady_clock::time_point earliest;
+
+        for (const auto& [id, info] : mTimers) {
+            if (!hasTimer || info.nextDue < earliest) {
+                earliest = info.nextDue;
+                hasTimer = true;
+            }
+        }
+
+        if (!hasTimer) {
+            mTimerCv.wait_for(lock, std::chrono::milliseconds(100),
+                              [this] { return !mRunning.load(); });
+            continue;
+        }
+
+        if (earliest > now) {
+            mTimerCv.wait_until(lock, earliest,
+                                [this] { return !mRunning.load(); });
+            continue;
+        }
+
+        // Collect timers that are due
+        std::vector<TimerInfo> expired;
+        std::vector<TimerId> expiredIds;
+        for (const auto& [id, info] : mTimers) {
+            if (info.nextDue <= now) {
+                expired.push_back(info);
+                expiredIds.push_back(id);
+            }
+        }
+
+        lock.unlock();
+
+        for (auto& info : expired) {
+            handleTimerExpired(info);
+        }
+
+        lock.lock();
+        for (TimerId id : expiredIds) {
+            auto it = mTimers.find(id);
+            if (it == mTimers.end()) continue;
+            if (it->second.cancelled && it->second.cancelled->load()) {
+                mTimers.erase(it);
+            } else if (it->second.periodic) {
+                it->second.nextDue = now + std::chrono::milliseconds(it->second.interval_ms);
+            } else {
+                mTimers.erase(it);
+            }
+        }
+    }
+
+    TIMER_DEBUG("Portable timer thread exiting");
+}
+
 #endif
 
 bool TimerManager::cancelTimer(TimerId id) {
@@ -426,10 +523,12 @@ bool TimerManager::cancelTimer(TimerId id) {
 #ifdef TIMER_USE_TIMERFD_EPOLL
     epoll_ctl(mEpollFd, EPOLL_CTL_DEL, it->second.fd, nullptr);
     close(it->second.fd);
-#else
+#elif defined(TIMER_USE_SIGEV_THREAD)
     timer_delete(it->second.timer);
     std::lock_guard<std::mutex> mapLock(sManagerMapMutex);
     sTimerManagerMap.erase(id);
+#else
+    mTimerCv.notify_all();
 #endif
     
     mTimers.erase(it);
@@ -464,8 +563,11 @@ bool TimerManager::restartTimer(TimerId id, uint64_t delay_ms) {
     
 #ifdef TIMER_USE_TIMERFD_EPOLL
     updateTimerFd(it->second.fd, delay_ms, false);
-#else
+#elif defined(TIMER_USE_SIGEV_THREAD)
     updateSigevTimer(it->second.timer, delay_ms, false);
+#else
+    it->second.nextDue = std::chrono::steady_clock::now() + std::chrono::milliseconds(delay_ms);
+    mTimerCv.notify_all();
 #endif
     
     it->second.interval_ms = delay_ms;
@@ -538,7 +640,7 @@ void TimerManager::cleanupTimer(TimerId id) {
 #ifdef TIMER_USE_TIMERFD_EPOLL
         epoll_ctl(mEpollFd, EPOLL_CTL_DEL, it->second.fd, nullptr);
         close(it->second.fd);
-#else
+#elif defined(TIMER_USE_SIGEV_THREAD)
         timer_delete(it->second.timer);
         std::lock_guard<std::mutex> mapLock(sManagerMapMutex);
         sTimerManagerMap.erase(id);

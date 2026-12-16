@@ -7,7 +7,7 @@ using namespace executor::net;
 
 int main() {
     HttpService svc;
-    svc.setMaxConcurrent(8); // Tăng số lượng xử lý đồng thời
+    svc.setMaxConcurrent(8); // Increase the number of concurrent operations
 
     std::vector<HttpService::RequestId> ids;
     std::vector<std::thread> clients;
@@ -26,7 +26,7 @@ int main() {
 
     for (auto& t : clients) t.join();
 
-    // Đợi xử lý xong (có thể dùng sleep hoặc kiểm tra svc.pending())
+    // Wait for processing to finish (can use sleep or check svc.pending())
     std::this_thread::sleep_for(std::chrono::seconds(3));
     svc.shutdown();
 }

@@ -17,7 +17,7 @@ Timer::Timer(Timer&& other) noexcept {
 
 Timer& Timer::operator=(Timer&& other) noexcept {
     if (this != &other) {
-        // Cancel current timer trước khi move
+        // Cancel current timer before moving
         if (!mMoved.load() && !mCancelled.load()) {
             cancel();
         }
@@ -47,7 +47,7 @@ void Timer::moveFrom(Timer&& other) noexcept {
 }
 
 Timer::~Timer() {
-    // Chỉ cancel nếu object này chưa bị moved
+    // Only cancel if this object has not been moved
     if (!mMoved.load() && !mCancelled.load()) {
         // std::cout << "[Timer] Destructor cancelling timer " << mId << std::endl;
         cancel();

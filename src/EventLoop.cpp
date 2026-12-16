@@ -277,7 +277,7 @@ void WorkAwaitable<T>::await_suspend(std::coroutine_handle<> handle) const noexc
     }).detach();
 }
 
-// ✅ ĐÚNG SYNTAX cho specialization - KHÔNG có template<>
+// ✅ CORRECT SYNTAX for specialization - NO template<>
 void WorkAwaitable<void>::await_suspend(std::coroutine_handle<> handle) const noexcept {
     auto self = const_cast<WorkAwaitable<void>*>(this);
     EVENTLOOP_DEBUG("WorkAwaitable<void>: Starting background work");
@@ -323,7 +323,7 @@ void PostAwaitable<T>::await_suspend(std::coroutine_handle<> handle) const noexc
     });
 }
 
-// ✅ ĐÚNG SYNTAX cho specialization - KHÔNG có template<>
+// ✅ CORRECT SYNTAX for specialization - NO template<>
 void PostAwaitable<void>::await_suspend(std::coroutine_handle<> handle) const noexcept {
     auto self = const_cast<PostAwaitable<void>*>(this);
     EVENTLOOP_DEBUG("PostAwaitable<void>: Posting to main thread");

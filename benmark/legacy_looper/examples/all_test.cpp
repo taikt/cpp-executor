@@ -16,11 +16,11 @@
 #define FINAL_EXIT_MSG 1004
 #define MAIN_TIMEOUT_MSG 1005
 
-// Constants - SỬA LẠI giống Executor
+// Constants - ADJUSTED to match Executor
 const int HEAVY_TASK_COUNT = 0;
 const int LIGHT_TASK_COUNT = 10;
-const int PERIODIC_TIMER_COUNT = 50;     // Giảm từ 200 → 50
-const int TIMER_INTERVAL_MS = 2000;      // Tăng từ 10ms → 2s
+const int PERIODIC_TIMER_COUNT = 50;     // Reduced from 200 → 50
+const int TIMER_INTERVAL_MS = 2000;      // Increased from 10ms → 2s
 const int MAIN_DURATION_SEC = 30;
 const int FINAL_WAIT_SEC = 10;
 
@@ -30,10 +30,10 @@ private:
     std::atomic<int> mCompletedLightTasks{0};
     std::atomic<int> mTimerExecutions{0};
     std::atomic<bool> mAllTasksCompleted{false};
-    std::atomic<bool> mShouldExit{false}; // Thêm flag riêng để kiểm soát exit
+    std::atomic<bool> mShouldExit{false}; // Add a separate flag to control exit
     std::shared_ptr<TimerManager> mTimerManager;
     std::vector<timer_t> mActiveTimers;
-    std::shared_ptr<EventLoop> mLooperRef; // Lưu lại looper
+    std::shared_ptr<EventLoop> mLooperRef; // Keep a reference to the looper
 
 public:
     LegacyTaskHandler(std::shared_ptr<EventLoop>& looper) : Handler(looper), mLooperRef(looper) {
@@ -59,8 +59,8 @@ public:
                 break;
             case FINAL_EXIT_MSG:
                 std::cout << "Final wait period completed. Exiting..." << std::endl;
-                mShouldExit = true; // Set flag để exit
-                mLooperRef->exit(); // Vẫn gọi exit() của framework
+                mShouldExit = true; // Set the flag to exit
+                mLooperRef->exit(); // Still call the framework's exit()
                 break;
             case MAIN_TIMEOUT_MSG:
                 handleMainTimeout();
@@ -109,7 +109,7 @@ public:
         std::cout << "\nStarting event loop..." << std::endl;
     }
 
-    // Thêm hàm check shouldExit
+    // Add the shouldExit check function
     bool shouldExit() const {
         return mShouldExit.load();
     }
@@ -145,12 +145,12 @@ private:
     void timerCallback(int timerId) {
         int executions = ++mTimerExecutions;
         
-        // Chỉ print mỗi 10 lần để giảm I/O - SỬA LẠI
+        // Only print every 10 times to reduce I/O - ADJUSTED
         if (executions % 10 == 0) {
             std::cout << "Timer " << timerId << " executed (total executions: " << executions << ")" << std::endl;
         }
         
-        // REMOVE heavy computation - SỬA LẠI: chỉ để light work
+        // REMOVE heavy computation - ADJUSTED: only keep light work
         // volatile long sum = 0;
         // for (int i = 0; i < 1000000; i++) {
         //     sum += i * i;
@@ -214,7 +214,7 @@ int main() {
         // Start the application
         handler->startApp();
         
-        // Run the event loop với điều kiện kép để tránh "start looper" sau exit
+        // Run the event loop with a double condition to avoid "start looper" after exit
         while (looper->loop() && !handler->shouldExit()) {
             // Event loop running
         }

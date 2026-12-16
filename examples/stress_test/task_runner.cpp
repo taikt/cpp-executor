@@ -28,13 +28,13 @@ public:
         // Empty implementation
     }
     
-    // ✅ NEW: Mixed task test với input đơn giản
+    // ✅ NEW: Mixed task test with simple input
     void startMixedTaskTest(int heavy_tasks, int light_tasks) {
         int total = heavy_tasks + light_tasks;
         total_tasks = total;
         completed_tasks = 0;
         
-        // ✅ Log số lượng task khi bắt đầu
+        // ✅ Log the number of tasks at start
         std::cout << "=== TASK RUNNER STARTING ===" << std::endl;
         std::cout << "Heavy tasks: " << heavy_tasks << std::endl;
         std::cout << "Light tasks: " << light_tasks << std::endl;
@@ -43,7 +43,7 @@ public:
         std::cout << "Starting execution..." << std::endl;
         std::cout << std::endl;
         
-        // ✅ Post tất cả heavy tasks trước
+        // ✅ Post all heavy tasks first
         for(int i = 0; i < heavy_tasks; i++) {
             auto promise = mEventLoop->postWork([this, i]() -> double {
                 return performHeavyComputation(i);
@@ -54,7 +54,7 @@ public:
             }).catchError(mEventLoop, [this, i](std::exception_ptr ex) {
                 int completed = ++completed_tasks;
                 if (completed == total_tasks) {
-                    // ✅ Post keep-alive task để sleep trong event loop
+                    // ✅ Post keep-alive task to sleep in the event loop
                     mEventLoop->post([this]() {
                         std::this_thread::sleep_for(std::chrono::seconds(10));
                         mEventLoop->exit();
@@ -63,7 +63,7 @@ public:
             });
         }
         
-        // ✅ Post tất cả light tasks sau
+        // ✅ Post all light tasks afterwards
         for(int i = 0; i < light_tasks; i++) {
             int light_id = heavy_tasks + i;  // ID sau heavy tasks
             mEventLoop->post([this, light_id]() {
@@ -73,14 +73,14 @@ public:
     }
     
 private:
-    // ✅ SIMPLIFIED executeLightTask - chỉ thực thi task
+    // ✅ SIMPLIFIED executeLightTask - just executes the task
     void executeLightTask(int task_id) {
-        // Chỉ thực hiện computation, không đo thời gian, không log
+        // Only perform computation, no timing, no logging
         double result = performLightComputation(task_id);
         
         int completed = ++completed_tasks;
         if (completed == total_tasks) {
-            // ✅ Post keep-alive task để sleep trong event loop
+            // ✅ Post keep-alive task to sleep in the event loop
             mEventLoop->post([this]() {
                 std::this_thread::sleep_for(std::chrono::seconds(10));
                 mEventLoop->exit();
@@ -88,11 +88,11 @@ private:
         }
     }
     
-    // ✅ SIMPLIFIED handleHeavyTaskComplete - chỉ xử lý hoàn thành
+    // ✅ SIMPLIFIED handleHeavyTaskComplete - just handles completion
     void handleHeavyTaskComplete(int task_id, double result) {
         int completed = ++completed_tasks;
         if (completed == total_tasks) {
-            // ✅ Post keep-alive task để sleep trong event loop
+            // ✅ Post keep-alive task to sleep in the event loop
             mEventLoop->post([this]() {
                 std::this_thread::sleep_for(std::chrono::seconds(10));
                 mEventLoop->exit();

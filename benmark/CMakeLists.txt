@@ -14,7 +14,7 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
     # Clang coroutine support  
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fcoroutines-ts")
-    # Clang có thể cần stdlib=libc++ trên một số hệ thống
+    # Clang may need stdlib=libc++ on some systems
     # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++")
 endif()
 
@@ -81,7 +81,7 @@ target_link_libraries(response_time pthread)
 add_executable(co_await ../examples/co_await.cpp ${EXECUTOR_SRC})
 target_link_libraries(co_await pthread)
 
-# Debug info về compiler và coroutine support
+# Debug info about compiler and coroutine support
 message(STATUS "C++ Standard: ${CMAKE_CXX_STANDARD}")
 message(STATUS "Compiler: ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}")
 

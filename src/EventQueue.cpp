@@ -48,7 +48,7 @@ bool EventQueue::enqueueMessage(const std::shared_ptr<Message>& message, int64_t
     return true;
 }
 
-// Kiểm tra queue đã quit chưa
+// Check whether the queue has quit
 bool EventQueue::isQuit(){
     return mQuit;
 }

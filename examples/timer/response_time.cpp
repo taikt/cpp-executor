@@ -21,14 +21,14 @@ private:
     std::atomic<int> completed_tasks{0};
     int total_tasks;
     
-    // ✅ SIMPLIFIED Timeline tracking - chỉ cần Total Response Time
+    // ✅ SIMPLIFIED Timeline tracking - only Total Response Time is needed
     struct TaskTiming {
         int task_id;
         std::string task_type;
-        std::chrono::high_resolution_clock::time_point post_time;      // Khi post vào looper
-        std::chrono::high_resolution_clock::time_point complete_time;  // Khi task hoàn thành
-        double total_response_ms;     // Tổng thời gian response (post -> complete)
-        double computation_ms;        // Thời gian computation (for debug)
+        std::chrono::high_resolution_clock::time_point post_time;      // When posted to the looper
+        std::chrono::high_resolution_clock::time_point complete_time;  // When the task completes
+        double total_response_ms;     // Total response time (post -> complete)
+        double computation_ms;        // Computation time (for debug)
         std::thread::id thread_id;
         double task_result;
     };
@@ -49,7 +49,7 @@ public:
     
     // ✅ IMPLEMENT PURE VIRTUAL FUNCTION
     void handleMessage(const std::shared_ptr<Message>& msg) override {
-        // Empty implementation - test sử dụng EventLoop::post() thay vì message passing
+        // Empty implementation - the test uses EventLoop::post() instead of message passing
         std::cout << "Message received: what=" << msg->what << std::endl;
     }
     
@@ -74,7 +74,7 @@ public:
         
         int task_counter = 0;
         
-        // ✅ Post tất cả heavy tasks trước
+        // ✅ Post all heavy tasks first
         for(int i = 0; i < heavy_tasks; i++) {
             int heavy_id = task_counter++;
             auto post_time = std::chrono::high_resolution_clock::now();
@@ -128,7 +128,7 @@ public:
                      << std::chrono::duration_cast<std::chrono::microseconds>(post_time - test_start_time).count() / 1000.0 << "ms" << std::endl;
         }
         
-        // ✅ Post tất cả light tasks
+        // ✅ Post all light tasks
         for(int i = 0; i < light_tasks; i++) {
             int light_id = task_counter++;
             auto post_time = std::chrono::high_resolution_clock::now();
@@ -152,7 +152,7 @@ public:
     }
     
 private:
-    // ✅ FIXED executeLightTask - đo đúng Total Response Time
+    // ✅ FIXED executeLightTask - correctly measures Total Response Time
     void executeLightTask(int task_id) {
         auto computation_start = std::chrono::high_resolution_clock::now();
         
@@ -191,7 +191,7 @@ private:
         }
     }
     
-    // ✅ NEW handleHeavyTaskComplete - đo đúng Total Response Time
+    // ✅ NEW handleHeavyTaskComplete - correctly measures Total Response Time
     void handleHeavyTaskComplete(int task_id, double result) {
         auto complete_time = std::chrono::high_resolution_clock::now();
         
@@ -224,8 +224,8 @@ private:
     double performLightComputation(int task_id) {
         double result = 0.0;
         
-        // 1. Mathematical operations - tăng cường
-        for(int i = 0; i < 1000000; i++) {  // Tăng từ 200K lên 1M
+        // 1. Mathematical operations - enhanced
+        for(int i = 0; i < 1000000; i++) {  // Increased from 200K to 1M
             result += std::sin(i * 0.00001) + std::cos(i * 0.00001) + std::sqrt(i + 1);
             if (i % 1000 == 0) {
                 result += std::pow(i % 100, 1.5) + std::log(i + 1) * 0.1;
@@ -233,22 +233,22 @@ private:
             }
         }
         
-        // 2. Array operations - tăng kích thước
-        std::vector<double> data(50000);  // Tăng từ 15K lên 50K
+        // 2. Array operations - increased size
+        std::vector<double> data(50000);  // Increased from 15K to 50K
         for(size_t i = 0; i < data.size(); i++) {
             data[i] = std::sin(i + task_id) * std::cos(i * 0.001) + 
                      std::sqrt(i + 1) + std::pow(i % 50, 1.3);
         }
         
-        // Multiple sorts để tăng CPU time
+        // Multiple sorts to increase CPU time
         for(int sort_round = 0; sort_round < 3; sort_round++) {
             std::sort(data.begin(), data.end());
             std::reverse(data.begin(), data.end());
         }
         result += std::accumulate(data.begin(), data.end(), 0.0) / data.size();
         
-        // 3. Matrix operations - lớn hơn
-        const int matrix_size = 120;  // Tăng từ 60 lên 120
+        // 3. Matrix operations - larger
+        const int matrix_size = 120;  // Increased from 60 to 120
         std::vector<std::vector<double>> matrix_a(matrix_size, std::vector<double>(matrix_size));
         std::vector<std::vector<double>> matrix_b(matrix_size, std::vector<double>(matrix_size));
         
@@ -262,7 +262,7 @@ private:
         
         // 4. Prime calculation
         int prime_count = 0;
-        for(int n = 2; n < 8000; n++) {  // Tăng từ 5K lên 8K
+        for(int n = 2; n < 8000; n++) {  // Increased from 5K to 8K
             bool is_prime = true;
             for(int i = 2; i * i <= n; i++) {
                 if(n % i == 0) {
@@ -286,7 +286,7 @@ private:
         std::cout << "🔥 Starting HEAVY computation for task " << task_id << std::endl;
         
         // 1. Massive mathematical operations
-        for(int i = 0; i < 3000000; i++) {  // Tăng từ 800K lên 3M
+        for(int i = 0; i < 3000000; i++) {  // Increased from 800K to 3M
             result += std::sin(i * 0.000001) * std::cos(i * 0.000001) + 
                      std::sqrt(i + 1) + std::pow((i % 100), 1.6);
             
@@ -297,7 +297,7 @@ private:
         }
         
         // 2. Large matrix operations
-        const int matrix_size = 250;  // Tăng từ 150 lên 250
+        const int matrix_size = 250;  // Increased from 150 to 250
         std::vector<std::vector<double>> matrix_a(matrix_size, std::vector<double>(matrix_size));
         std::vector<std::vector<double>> matrix_b(matrix_size, std::vector<double>(matrix_size));
         std::vector<std::vector<double>> matrix_c(matrix_size, std::vector<double>(matrix_size));
@@ -315,9 +315,9 @@ private:
             }
         }
         
-        // 3. Prime calculation tăng cường
+        // 3. Prime calculation enhanced
         int prime_count = 0;
-        for(int n = 2; n < 50000; n++) {  // Tăng từ 16K lên 50K
+        for(int n = 2; n < 50000; n++) {  // Increased from 16K to 50K
             bool is_prime = true;
             for(int i = 2; i * i <= n; i++) {
                 if(n % i == 0) {
@@ -399,7 +399,7 @@ private:
         std::cout << "\n🏁 Test completed!" << std::endl;
     }
     
-    // ✅ SIMPLIFIED CSV Export - chỉ cần 3 cột quan trọng
+    // ✅ SIMPLIFIED CSV Export - only 3 important columns needed
     void exportCSVData() {
         std::ofstream csv_file("execution_times.csv");
         csv_file << "Task_ID,Task_Type,Execution_Time_ms\n";  // ✅ Use Total Response Time as "Execution Time"

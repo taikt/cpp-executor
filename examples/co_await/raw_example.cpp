@@ -5,7 +5,7 @@
 #include <iostream>
 #include <chrono>
 
-// Awaitable chạy phép cộng giả lập bất đồng bộ
+// An awaitable that simulates asynchronous addition
 struct AddAsync {
     int a, b;
     int result{0};
@@ -14,7 +14,7 @@ struct AddAsync {
 
     void await_suspend(std::coroutine_handle<> h) {
         std::thread([this, h] {
-            std::this_thread::sleep_for(std::chrono::milliseconds(5000)); // giả lập delay
+            std::this_thread::sleep_for(std::chrono::milliseconds(5000)); // simulate delay
             result = a + b;
             h.resume();
         }).detach();
@@ -23,7 +23,7 @@ struct AddAsync {
     int await_resume() const noexcept { return result; }
 };
 
-// Task<T> tối giản (không exception, không multi-await, không sync_wait tinh vi)
+// Minimal Task<T> (no exceptions, no multi-await, no sophisticated sync_wait)
 template<typename T>
 struct Task {
     struct promise_type {
@@ -34,9 +34,9 @@ struct Task {
                 std::coroutine_handle<promise_type>::from_promise(*this)
             };
         }
-        // Chạy ngay coroutine cho đến điểm suspend đầu tiên
+        // Run the coroutine immediately up to the first suspend point
         std::suspend_never initial_suspend() noexcept { return {}; }
-        // Giữ frame lại sau khi co_return để caller đọc value
+        // Keep the frame after co_return so the caller can read value
         std::suspend_always final_suspend() noexcept { return {}; }
         void return_value(T v) noexcept { value = v; }
         void unhandled_exception() { std::terminate(); }
@@ -63,16 +63,16 @@ struct Task {
     }
 };
 
-// Coroutine sử dụng awaitable
+// Coroutine using the awaitable
 Task<int> compute() {
-    int x = co_await AddAsync{2, 3}; // suspend, thread nền tính 2+3
-    co_return x * 10;                // trả 50
+    int x = co_await AddAsync{2, 3}; // suspend; background thread computes 2+3
+    co_return x * 10;                // returns 50
 }
 
 int main() {
-    Task<int> t = compute(); // tạo + chạy tới co_await
+    Task<int> t = compute(); // create + run up to co_await
     std::cout << "Computing...\n";
-    int r = t.get();         // chờ hoàn thành (polling đơn giản)
+    int r = t.get();         // wait for completion (simple polling)
     std::cout << "Result = " << r << "\n";
 }
 

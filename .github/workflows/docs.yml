@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [ main, master ]
 
-# Thêm permissions để GitHub Actions có thể deploy
+# Add permissions so GitHub Actions can deploy
 permissions:
   contents: read
   pages: write

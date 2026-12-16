@@ -9,31 +9,31 @@
 
 using namespace executor;
 
-// Chia cho 0 với số nguyên, hoặc truy cập bộ nhớ sai (segfault) KHÔNG sinh C++ exception 
-// bắt được bằng try/catch; đó là undefined behavior hoặc tín hiệu (SIGFPE, SIGSEGV).
-// Muốn có exception “tự phát” ta dùng các hàm chuẩn như std::vector::at() 
-// (ném std::out_of_range), std::stoi() (ném std::invalid_argument hoặc std::out_of_range), 
-// std::string::substr() với tham số sai, v.v.
+// Integer division by zero, or invalid memory access (segfault), does NOT produce a C++ exception 
+// catchable by try/catch; it is undefined behavior or a signal (SIGFPE, SIGSEGV).
+// To get a "self-thrown" exception, use standard functions like std::vector::at() 
+// (throws std::out_of_range), std::stoi() (throws std::invalid_argument or std::out_of_range), 
+// std::string::substr() with an invalid argument, etc.
 
-// Hàm gây ra std::out_of_range do truy cập ngoài biên bằng vector.at()
+// Function that triggers std::out_of_range via out-of-bounds access using vector.at()
 int implicitOutOfRange() {
     std::cout << "[implicitOutOfRange] Prepare...\n";
     std::this_thread::sleep_for(std::chrono::milliseconds(200));
     std::vector<int> v = {1, 2, 3};
-    // Không dùng throw explícit mà rely vào .at() tự ném out_of_range
-    return v.at(10); // ném std::out_of_range
+    // Do not throw explicitly; rely on .at() throwing out_of_range
+    return v.at(10); // throws std::out_of_range
 }
 
-// Hàm gây ra std::invalid_argument do chuyển đổi chuỗi không hợp lệ
+// Function that triggers std::invalid_argument via an invalid string conversion
 int implicitInvalidArgument() {
     std::cout << "[implicitInvalidArgument] Prepare...\n";
     std::this_thread::sleep_for(std::chrono::milliseconds(200));
-    // std::stoi ném std::invalid_argument với chuỗi không phải số
-    int value = std::stoi("abcXYZ"); // ném std::invalid_argument
+    // std::stoi throws std::invalid_argument for a non-numeric string
+    int value = std::stoi("abcXYZ"); // throws std::invalid_argument
     return value;
 }
 
-// Coroutine bắt lỗi out_of_range
+// Coroutine that catches out_of_range
 Task<void> demoOutOfRange(std::shared_ptr<EventLoop> looper) {
     std::cout << "[demoOutOfRange] Before awaitPost\n";
     try {
@@ -47,7 +47,7 @@ Task<void> demoOutOfRange(std::shared_ptr<EventLoop> looper) {
     std::cout << "[demoOutOfRange] Done.\n";
 }
 
-// Coroutine bắt lỗi invalid_argument
+// Coroutine that catches invalid_argument
 Task<void> demoInvalidArgument(std::shared_ptr<EventLoop> looper) {
     std::cout << "[demoInvalidArgument] Before awaitPost\n";
     try {

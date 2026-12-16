@@ -22,12 +22,12 @@ int main() {
     std::this_thread::sleep_for(200ms);
     std::cout << "Event loop started, proceeding with timer creation..." << std::endl;
     
-    // ✅ Bây giờ có thể dùng vector an toàn với move semantics
+    // ✅ Now a vector can be used safely with move semantics
     std::vector<Timer> timers;
     
     std::cout << "\n=== Creating timers and adding to vector ===" << std::endl;
     
-    // Tạo nhiều timer và add vào vector
+    // Create multiple timers and add them to the vector
     for (int i = 0; i < 5; ++i) {
         auto timer = looper->addTimer([i]() {
             std::cout << "🔥 Vector Timer " << i << " fired at " 
@@ -36,10 +36,10 @@ int main() {
         
         std::cout << "Adding timer " << i << " (ID: " << timer.getId() 
                   << ") to vector..." << std::endl;
-        timers.push_back(std::move(timer));  // Move vào vector an toàn
+        timers.push_back(std::move(timer));  // Move into the vector safely
     }
     
-    // Thêm periodic timer
+    // Add a periodic timer
     auto periodicTimer = looper->addPeriodicTimer([]() {
         static int count = 0;
         std::cout << "🔄 Periodic timer tick #" << ++count << std::endl;
@@ -58,12 +58,12 @@ int main() {
                   << ", Active: " << timers[i].isActive() << std::endl;
     }
     
-    // Test vector operations (reserve không cần thiết nữa)
+    // Test vector operations (reserve is no longer necessary)
     std::cout << "\n=== Testing vector operations ===" << std::endl;
-    timers.reserve(10);  // Optional, không cần thiết nữa
+    timers.reserve(10);  // Optional, no longer necessary
     std::cout << "Vector reserved for 10 elements" << std::endl;
     
-    // Add thêm timer sau resize
+    // Add another timer after resize
     auto extraTimer = looper->addTimer([]() {
         std::cout << "⭐ Extra timer fired!" << std::endl;
     }, 2500);
@@ -72,11 +72,11 @@ int main() {
               << ") after reserve..." << std::endl;
     timers.push_back(std::move(extraTimer));
     
-    // Wait và observe timers firing
+    // Wait and observe timers firing
     std::cout << "\n=== Waiting for timers to fire (8 seconds) ===" << std::endl;
     std::this_thread::sleep_for(8s);
     
-    // Cancel một timer
+    // Cancel a timer
     std::cout << "\n=== Cancelling timer 2 ===" << std::endl;
     if (timers.size() > 2) {
         timers[2].cancel();
@@ -90,18 +90,18 @@ int main() {
                   << ", Active: " << timers[i].isActive() << std::endl;
     }
     
-    // Restart một timer
+    // Restart a timer
     std::cout << "\n=== Restarting timer 1 with 1.5s delay ===" << std::endl;
     if (timers.size() > 1) {
         timers[1].restart(1500);
         std::cout << "Timer 1 restarted" << std::endl;
     }
     
-    // Wait thêm để xem restart effect
+    // Wait more to see the restart effect
     std::cout << "\n=== Waiting for restart effect (3 seconds) ===" << std::endl;
     std::this_thread::sleep_for(3s);
     
-    // Cancel periodic timer (timer cuối)
+    // Cancel the periodic timer (last timer)
     std::cout << "\n=== Cancelling periodic timer ===" << std::endl;
     if (!timers.empty()) {
         timers.back().cancel();  // Cancel periodic timer
@@ -123,7 +123,7 @@ int main() {
     std::cout << "Vector cleared" << std::endl;
     std::cout << "Active timer count after clear: " << looper->getActiveTimerCount() << std::endl;
     
-    // Wait một chút để confirm không có timer nào fire
+    // Wait a bit to confirm no timer fires
     std::cout << "\n=== Waiting to confirm no timers fire (2 seconds) ===" << std::endl;
     std::this_thread::sleep_for(2s);
     

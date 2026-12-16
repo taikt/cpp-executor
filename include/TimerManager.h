@@ -14,19 +14,51 @@
 
  #pragma once
 
- #include "Timer.h"
- #include <sys/timerfd.h>
- #include <sys/epoll.h>
- #include <unistd.h>
- #include <signal.h>
- #include <time.h>
- #include <functional>
- #include <unordered_map>
- #include <thread>
- #include <atomic>
- #include <memory>
- #include <mutex>
- #include <stdexcept>
+// ========== Timer Backend Selection ==========
+// Linux defaults to the timerfd + epoll backend. On other platforms (e.g.
+// macOS) a portable std::thread + condition_variable fallback is used.
+#if defined(__linux__)
+    //#define TIMER_USE_SIGEV_THREAD    ///< Use timer_create + sigev_thread
+    #define TIMER_USE_TIMERFD_EPOLL     ///< Use timerfd + epoll (default)
+#endif
+
+// Validate macro selection
+#if defined(TIMER_USE_SIGEV_THREAD) && defined(TIMER_USE_TIMERFD_EPOLL)
+    #error "Cannot define both TIMER_USE_SIGEV_THREAD and TIMER_USE_TIMERFD_EPOLL"
+#endif
+
+#if defined(__linux__) && !defined(TIMER_USE_SIGEV_THREAD) && !defined(TIMER_USE_TIMERFD_EPOLL)
+    #define TIMER_USE_TIMERFD_EPOLL  ///< Default to timerfd+epoll
+#endif
+
+#if !defined(__linux__)
+    // Non-Linux (e.g. macOS): portable std::thread + condition_variable fallback
+    #undef TIMER_USE_TIMERFD_EPOLL
+    #undef TIMER_USE_SIGEV_THREAD
+    #define TIMER_USE_STD_THREAD_FALLBACK
+#endif
+
+#include "Timer.h"
+#if defined(TIMER_USE_TIMERFD_EPOLL)
+  #include <sys/timerfd.h>
+  #include <sys/epoll.h>
+  #include <unistd.h>
+#endif
+#if defined(TIMER_USE_SIGEV_THREAD)
+  #include <signal.h>
+  #include <time.h>
+  #include <unistd.h>
+#endif
+#include <functional>
+#include <unordered_map>
+#include <thread>
+#include <atomic>
+#include <memory>
+#include <mutex>
+#include <condition_variable>
+#include <chrono>
+#include <vector>
+#include <stdexcept>
  
  /**
   * @defgroup TimerBackendMacros Timer Backend Selection Macros
@@ -50,20 +82,7 @@
   * timer management across different UNIX systems.
   */
  
- // ========== Timer Backend Selection ==========
- // Uncomment ONE of the following lines to select timer backend:
- 
- //#define TIMER_USE_SIGEV_THREAD    ///< Use timer_create + sigev_thread
- #define TIMER_USE_TIMERFD_EPOLL     ///< Use timerfd + epoll (default)
- 
- // Validate macro selection
- #if defined(TIMER_USE_SIGEV_THREAD) && defined(TIMER_USE_TIMERFD_EPOLL)
-     #error "Cannot define both TIMER_USE_SIGEV_THREAD and TIMER_USE_TIMERFD_EPOLL"
- #endif
- 
- #if !defined(TIMER_USE_SIGEV_THREAD) && !defined(TIMER_USE_TIMERFD_EPOLL)
-     #define TIMER_USE_TIMERFD_EPOLL  ///< Default to timerfd+epoll
- #endif
+ // (Timer backend selection is performed above, before the includes.)
  
  /** @} */ // end of TimerBackendMacros group
  
@@ -150,11 +169,13 @@
       *       directly by client code.
       */
      struct TimerInfo {
- #ifdef TIMER_USE_TIMERFD_EPOLL
+ #if defined(TIMER_USE_TIMERFD_EPOLL)
          int fd;                           /**< @brief timerfd file descriptor for Linux backend */
- #else
+ #elif defined(TIMER_USE_SIGEV_THREAD)
          timer_t timer;                    /**< @brief POSIX timer handle for sigev_thread backend */
          TimerId timerId;                  /**< @brief Timer ID for callback mapping in sigev backend */
+ #else
+         std::chrono::steady_clock::time_point nextDue; /**< @brief Next expiry time for std::thread fallback backend */
  #endif
          std::function<void()> callback;   /**< @brief User callback function to execute on timer expiry */
          bool periodic;                    /**< @brief true for repeating timer, false for one-shot */
@@ -175,7 +196,7 @@
      std::thread mTimerThread;             /**< @brief Dedicated thread for timer event processing */
      
      /** @} */
- #else
+ #elif defined(TIMER_USE_SIGEV_THREAD)
      /**
       * @name SIGEV_THREAD Backend Members  
       * @brief Private members specific to sigev_thread implementation
@@ -187,6 +208,17 @@
      
      /** @brief Mutex protecting the global timer manager map */
      static std::mutex sManagerMapMutex;
+     
+     /** @} */
+ #else
+     /**
+      * @name STD_THREAD_FALLBACK Backend Members
+      * @brief Private members for the portable std::thread + condition_variable backend
+      * @{
+      */
+     
+     std::thread mTimerThread;             /**< @brief Dedicated thread for timer event processing */
+     std::condition_variable mTimerCv;     /**< @brief Condition variable to wake the timer thread */
      
      /** @} */
  #endif
@@ -534,10 +566,12 @@
       * @see EventLoop::getTimerBackend()
       */
      static const char* getBackendName() {
- #ifdef TIMER_USE_TIMERFD_EPOLL
+ #if defined(TIMER_USE_TIMERFD_EPOLL)
          return "TIMERFD_EPOLL";
- #else
+ #elif defined(TIMER_USE_SIGEV_THREAD)
          return "SIGEV_THREAD";
+ #else
+         return "STD_THREAD_FALLBACK";
  #endif
      }
  
@@ -577,7 +611,7 @@
      void updateTimerFd(int fd, uint64_t delay_ms, bool periodic);
      
      /** @} */
- #else
+ #elif defined(TIMER_USE_SIGEV_THREAD)
      /**
       * @name SIGEV_THREAD Private Methods  
       * @brief Private implementation methods for sigev_thread backend
@@ -611,6 +645,19 @@
       * It looks up the appropriate TimerManager and forwards the event.
       */
      static void sigevTimerCallback(sigval_t sv);
+     
+     /** @} */
+ #else
+     /**
+      * @name STD_THREAD_FALLBACK Private Methods
+      * @brief Private implementation methods for the portable std::thread fallback backend
+      * @{
+      */
+     
+     /**
+      * @brief Main timer thread function for the std::thread fallback
+      */
+     void timerThreadFunc();
      
      /** @} */
  #endif

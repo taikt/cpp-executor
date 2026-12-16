@@ -1,34 +1,34 @@
-' - Coroutine frame: khối bộ nhớ (struct ẩn) do COMPILER tạo (layout, biến local, promise, state index, return slot...). 
-' Nó sống cho tới khi bạn gọi `handle.destroy()` (thường trong destructor của wrapper `Task`).
-' - `std::coroutine_handle<promise_type>`: chỉ là một “con trỏ nhẹ” (trivially copyable) 
-' do THƯ VIỆN CHUẨN định nghĩa (trong `<coroutine>`) để bạn và compiler thao tác lên frame.
-'  Nó KHÔNG “sinh” frame; nó chỉ trỏ vào frame mà compiler đã cấp phát.
+' - Coroutine frame: a memory block (hidden struct) created by the COMPILER (layout, local variables, promise, state index, return slot...). 
+' It lives until you call `handle.destroy()` (usually in the destructor of the `Task` wrapper).
+' - `std::coroutine_handle<promise_type>`: just a "lightweight pointer" (trivially copyable) 
+' defined by the STANDARD LIBRARY (in `<coroutine>`) so you and the compiler can operate on the frame.
+'  It does NOT "create" the frame; it only points to the frame that the compiler allocated.
 
-' Ai làm gì:
-' 1. Compiler: tạo frame + khởi tạo promise trong đó + gọi `initial_suspend()`.
-' 2. Bạn (trong `get_return_object`) gọi:  
-'    `std::coroutine_handle<promise_type>::from_promise(promise)` → nhận được handle (wrapper).
-' 3. Thư viện chuẩn: cung cấp kiểu `std::coroutine_handle<>` với hàm tĩnh `from_promise`, `resume()`, `done()`, `destroy()`.
-' 4. Hủy: Khi bạn gọi `handle.destroy()` (ví dụ trong destructor của `Task`), 
-' nó giải phóng frame (gọi destructor biến local + free vùng nhớ nếu heap).
+' Who does what:
+' 1. Compiler: creates the frame + initializes the promise inside it + calls `initial_suspend()`.
+' 2. You (in `get_return_object`) call:  
+'    `std::coroutine_handle<promise_type>::from_promise(promise)` → get the handle (wrapper).
+' 3. Standard library: provides the type `std::coroutine_handle<>` with static function `from_promise`, `resume()`, `done()`, `destroy()`.
+' 4. Destruction: When you call `handle.destroy()` (e.g. in the destructor of `Task`), 
+' it releases the frame (calls destructors of local variables + frees the memory if on the heap).
 
-' Tóm tắt:
-' - Frame = dữ liệu thật, do compiler tạo + quản lý vòng đời gián tiếp.
-' - Handle = view/pointer an toàn (do std lib định nghĩa) tới frame.
-' - “Handle của frame” không phải là một tài nguyên khác; nó chỉ là cái tay nắm để điều khiển frame.
+' Summary:
+' - Frame = the real data, created by the compiler + manages the lifetime indirectly.
+' - Handle = safe view/pointer (defined by the standard library) to the frame.
+' - A "frame handle" is not a different resource; it is just a grip to control the frame.
 
-' Mini minh họa vòng đời:
+' Mini lifetime illustration:
 
 ' ```
 ' call coroutine function
 '   -> compiler alloc frame
 '   -> construct promise
-'   -> call promise.get_return_object()  (bạn tạo wrapper)
+'   -> call promise.get_return_object()  (you create the wrapper)
 '       -> from_promise(promise) => handle
 ' use handle.resume() ... 
 ' final_suspend reached
 ' destroy wrapper
-'   -> handle.destroy() => hủy frame
+'   -> handle.destroy() => destroy the frame
 ' ```
 
 @startuml
@@ -43,19 +43,19 @@ participant "WorkerThread" as Worker
 
 ' Legend
 note left of Awaiter
-  Awaiter = đối tượng có
+  Awaiter = an object that has
   await_ready / await_suspend / await_resume
 end note
 note right of Frame
-  Continuation handle = handle của Frame
-  được compiler truyền vào Awaiter.await_suspend()
+  Continuation handle = the Frame handle
+  passed by the compiler into Awaiter.await_suspend()
 end note
 
 == Start ==
 Main -> Frame : call compute()
 note right of Frame
   initial_suspend = suspend_never
-  chạy tới dòng co_await
+  runs up to the co_await line
 end note
 
 == co_await AddAsync ==
@@ -64,8 +64,8 @@ Frame -> Awaiter : await_ready()?
 Awaiter --> Frame : false (not ready)
 Frame -> Awaiter : await_suspend(handle_of_Frame)
 note over Frame, Awaiter
-  Compiler gọi await_suspend()
-  Tham số: coroutine_handle của Frame (continuation handle)
+  Compiler calls await_suspend()
+  Parameter: coroutine_handle of the Frame (continuation handle)
 end note
 Awaiter -> Worker : spawn thread (detached)
 Frame <-- Awaiter : (suspended)
@@ -79,7 +79,7 @@ Frame -> Awaiter : await_resume() -> 5
 Frame -> Frame : co_return 50
 note over Frame
   promise.return_value(50)
-  final_suspend = suspend_always (Frame còn sống)
+  final_suspend = suspend_always (Frame is still alive)
 end note
 
 == Caller polls ==

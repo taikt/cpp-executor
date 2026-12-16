@@ -30,7 +30,7 @@ int main() {
     auto id = svc.submit(std::move(req));
     std::cout << "Submitted request id=" << id << "\n";
 
-    // Chờ tối đa timeout + margin
+    // Wait up to timeout + margin
     auto start = std::chrono::steady_clock::now();
     while (!done) {
         std::this_thread::sleep_for(std::chrono::milliseconds(50));

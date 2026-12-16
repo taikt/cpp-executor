@@ -1,6 +1,6 @@
 {
   "framework": "unknown",
-  "command": "./sw_timer_load 10 5",
+  "command": "./executor_timer_load 10 5",
   "start_time": "2025-10-14T19:55:52.619957",
   "end_time": "2025-10-14T19:56:53.092204",
   "timestamps": [

@@ -97,10 +97,10 @@ Task<void> errorHandlingExample(std::shared_ptr<EventLoop> looper) {
     } catch (const std::exception& e) {
         hasError = true;
         errorMessage = e.what();
-        // ❌ KHÔNG được co_await ở đây
+        // ❌ co_await is NOT allowed here
     }
     
-    // ✅ co_await BÊN NGOÀI catch block
+    // ✅ co_await OUTSIDE the catch block
     if (hasError) {
         std::cout << "Caught expected error: " << errorMessage << std::endl;
         
@@ -122,16 +122,16 @@ int main() {
     auto errorTask = errorHandlingExample(looper);
     errorTask.start();
     
-    // ✅ CHỈ chờ tasks hoàn thành, KHÔNG gọi looper->loop()
+    // ✅ ONLY wait for tasks to complete, do NOT call looper->loop()
     auto startTime = std::chrono::steady_clock::now();
     while ((!complexTask.done() || !errorTask.done()) && 
            std::chrono::steady_clock::now() - startTime < std::chrono::seconds(15)) {        
-        // ❌ XÓA DÒNG NÀY: if (!looper->loop()) {
+        // ❌ REMOVE THIS LINE: if (!looper->loop()) {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
-        // ❌ XÓA: }
+        // ❌ REMOVE: }
     }
     
-    // ✅ Thoát looper khi xong
+    // ✅ Exit the looper when done
     looper->exit();
     
     std::cout << "\nAll examples completed!" << std::endl;

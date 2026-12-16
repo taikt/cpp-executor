@@ -310,7 +310,7 @@ def print_usage():
     print("  <program> [args]   Program to run and monitor")
     print()
     print("Examples:")
-    print("  python3 monitor.py -o sw_result.json -d 30 -- ./stress_timer2 100 10")
+    print("  python3 monitor.py -o executor_result.json -d 30 -- ./stress_timer2 100 10")
     print("  python3 monitor.py -o legacy_result.json -d 30 -- ./legacy_stress_timer2 100 10")
     print()
     print("Features:")
@@ -321,7 +321,7 @@ def print_usage():
     print("  - Process lifetime monitoring")
     print()
     print("After monitoring, compare results with:")
-    print("  python3 plot.py sw_result.json legacy_result.json")
+    print("  python3 plot.py executor_result.json legacy_result.json")
     print("=" * 60)
 
 def main():

@@ -9,11 +9,11 @@
 
 using namespace executor;
 
-// Các hằng số có thể thay đổi - SỬA LẠI
+// Constants that can be changed - ADJUST AS NEEDED
 const int HEAVY_TASK_COUNT = 0;
 const int LIGHT_TASK_COUNT = 10;
-const int PERIODIC_TIMER_COUNT = 50;     // Giảm từ 200 → 50
-const int TIMER_INTERVAL_MS = 2000;      // Tăng từ 10ms → 2s
+const int PERIODIC_TIMER_COUNT = 50;     // Reduced from 200 → 50
+const int TIMER_INTERVAL_MS = 2000;      // Increased from 10ms → 2s
 const int MAIN_DURATION_SEC = 30;
 const int FINAL_WAIT_SEC = 10;
 
@@ -61,16 +61,16 @@ public:
         checkAllTasksCompleted();
     }
 
-    // Periodic timer callback - SỬA LẠI: LIGHT CALLBACK
+    // Periodic timer callback - ADJUSTED: LIGHT CALLBACK
     void timerCallback(int timerId) {
         int executions = ++mTimerExecutions;
         
-        // Chỉ print mỗi 10 lần để giảm I/O
+        // Only print every 10 times to reduce I/O
         if (executions % 10 == 0) {
             std::cout << "Timer " << timerId << " executed (total executions: " << executions << ")" << std::endl;
         }
         
-        // REMOVE heavy computation - chỉ để light work
+        // REMOVE heavy computation - only keep light work
         // volatile long sum = 0;
         // for (int i = 0; i < 1000000; i++) {
         //     sum += i * i;

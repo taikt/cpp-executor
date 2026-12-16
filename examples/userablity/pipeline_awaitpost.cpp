@@ -9,10 +9,10 @@
 
 using namespace executor;
 
-// Các hàm giả lập logic nhẹ (có thể tùy chọn ném exception)
+// Functions simulating light logic (may optionally throw an exception)
 int loadConfig() {
     std::cout << "[loadConfig]\n";
-    // Ví dụ: throw std::runtime_error("config missing");
+    // Example: throw std::runtime_error("config missing");
     return 5;
 }
 

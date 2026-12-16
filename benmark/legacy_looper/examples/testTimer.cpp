@@ -37,9 +37,9 @@ int main() {
         looper->loop();
     });
 
-    // Đăng ký 2 timer, mỗi timer sẽ gửi message khác nhau vào handler khi timeout
-    timerMgr.startTimer(TIMER_MSG1, 1000); // 1 giây
-    timerMgr.startTimer(TIMER_MSG2, 2000); // 2 giây
+    // Register 2 timers; each timer sends a different message to the handler on timeout
+    timerMgr.startTimer(TIMER_MSG1, 1000); // 1 second
+    timerMgr.startTimer(TIMER_MSG2, 2000); // 2 seconds
 
     std::this_thread::sleep_for(std::chrono::seconds(3));
 

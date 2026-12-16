@@ -54,7 +54,7 @@ public:
         total_tasks = total;
         completed_tasks = 0;
         
-        // Log số lượng task khi bắt đầu
+        // Log the number of tasks at start
         std::cout << "=== LEGACY TASK RUNNER STARTING ===" << std::endl;
         std::cout << "Heavy tasks: " << heavy_tasks << std::endl;
         std::cout << "Light tasks: " << light_tasks << std::endl;
@@ -63,13 +63,13 @@ public:
         std::cout << "Starting execution..." << std::endl;
         std::cout << std::endl;
         
-        // Post tất cả heavy tasks trước
+        // Post all heavy tasks first
         for(int i = 0; i < heavy_tasks; i++) {
             auto msg = Message::obtain(shared_from_this(), HEAVY_TASK_MSG, i, 0, 0);
             sendMessage(msg);
         }
         
-        // Post tất cả light tasks sau
+        // Post all light tasks afterwards
         for(int i = 0; i < light_tasks; i++) {
             int light_id = heavy_tasks + i;  // ID sau heavy tasks
             auto msg = Message::obtain(shared_from_this(), LIGHT_TASK_MSG, light_id, 0, 0);
@@ -79,22 +79,22 @@ public:
     
 private:
     void executeLightTask(int task_id) {
-        // Chỉ thực hiện computation, không đo thời gian, không log
+        // Only perform computation, no timing, no logging
         double result = performLightComputation(task_id);
         
         int completed = ++completed_tasks;
         if (completed == total_tasks) {
-            // Post keep-alive task để sleep trong event loop
+            // Post keep-alive task to sleep in the event loop
             auto msg = Message::obtain(shared_from_this(), KEEP_ALIVE_MSG, 0, 0, 0);
             sendMessage(msg);
         }
     }
     
     void executeHeavyTask(int task_id) {
-        // Thực hiện heavy computation
+        // Perform heavy computation
         double result = performHeavyComputation(task_id);
         
-        // Tạo message để báo hoàn thành
+        // Create a message to report completion
         double* result_ptr = new double(result);
         auto msg = Message::obtain(shared_from_this(), HEAVY_TASK_COMPLETE_MSG, task_id, 0, 0);
         msg->obj = result_ptr;
@@ -105,7 +105,7 @@ private:
     void handleHeavyTaskComplete(int task_id, double result) {
         int completed = ++completed_tasks;
         if (completed == total_tasks) {
-            // Post keep-alive task để sleep trong event loop
+            // Post keep-alive task to sleep in the event loop
             auto msg = Message::obtain(shared_from_this(), KEEP_ALIVE_MSG, 0, 0, 0);
             sendMessage(msg);
         }

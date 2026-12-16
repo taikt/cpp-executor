@@ -1,6 +1,6 @@
 #include "http/HttpService.h"
 #include <cassert>
-#include <iostream> // (Có thể bỏ nếu không cần log)
+#include <iostream> // (Can be removed if logging is not needed)
 
 namespace executor::net {
 
@@ -101,7 +101,7 @@ void HttpService::runLoop() {
 
         performOnce(waitMs);
     }
-    // Drain completions cuối vòng
+    // Drain completions at the end of the loop
     performOnce(0);
 }
 
@@ -135,7 +135,7 @@ void HttpService::setupEasy(RequestCtx& ctx) {
     curl_easy_setopt(easy, CURLOPT_HEADERDATA, &ctx);
     curl_easy_setopt(easy, CURLOPT_NOPROGRESS, 1L);
 
-    // Cho phép tự giải nén gzip/deflate
+    // Enable automatic gzip/deflate decompression
     curl_easy_setopt(easy, CURLOPT_ACCEPT_ENCODING, "");
 
 #ifdef HTTP_SERVICE_VERBOSE
@@ -257,7 +257,7 @@ void HttpService::finishRequest(RequestCtx& ctx, CURLcode result) {
         try {
             ctx.req.onComplete(resp);
         } catch (...) {
-            // Nuốt exception để không làm vỡ worker loop.
+            // Swallow the exception so it does not break the worker loop.
         }
     }
 }

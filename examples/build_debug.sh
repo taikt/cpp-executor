@@ -16,7 +16,7 @@ build_project() {
     echo "Run with: ./timer_load"
 }
 
-# Configure với debug options
+# Configure with debug options
 case "$1" in
     "timer")
         echo "Enabling Timer debug only"

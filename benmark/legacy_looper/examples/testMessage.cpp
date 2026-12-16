@@ -7,7 +7,7 @@
 #include <iostream>
 #include <string>
 
-// Định nghĩa myhandler trực tiếp trong file này
+// Define myhandler directly in this file
 #define TEST1 1
 #define TEST2 2
 
@@ -29,23 +29,23 @@ public:
 };
 
 int main() {
-    // Tạo EventLoop và myhandler
+    // Create EventLoop and myhandler
     auto looper = std::make_shared<EventLoop>();
     auto handler = std::make_shared<myhandler>(looper);
 
-    // Khởi động thread loop
+    // Start the loop thread
     std::thread loop_thread([&]() {
         looper->loop();
     });
 
-    // Gửi 2 message test
+    // Send 2 test messages
     handler->sendMessage(handler->obtainMessage(TEST1));
     handler->sendMessage(handler->obtainMessage(TEST2));
 
-    // Đợi một chút để message được xử lý
+    // Wait a bit for the messages to be processed
     std::this_thread::sleep_for(std::chrono::seconds(1));
 
-    // Thoát loop và join thread
+    // Exit the loop and join the thread
     looper->exit();
     loop_thread.join();
 

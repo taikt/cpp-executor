@@ -75,7 +75,7 @@ public:
 private:
     PipelineState state;
 
-    // Các hàm logic (cùng thread)
+    // Logic functions (same thread)
     int loadConfig() {
         std::cout << "[loadConfig]\n";
         return 5;

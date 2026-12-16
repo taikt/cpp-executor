@@ -1,4 +1,4 @@
-# 1. Production (không debug)
+# 1. Production (no debug)
 ./build_debug.sh production
 
 # 2. Timer debug only

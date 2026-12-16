@@ -1,15 +1,15 @@
 /*
-Bắt được exception trong `.catchError` nếu:
+Exceptions are caught in `.catchError` if:
 
-- **Người dùng chủ động throw** (ví dụ: `throw std::runtime_error("...")`)
-- **C++ exception tự động tạo ra** bởi thư viện chuẩn hoặc các hàm sử dụng `throw` (ví dụ: `std::vector::at()` ném `std::out_of_range`, `std::stoi("abc")` ném `std::invalid_argument`, v.v.)
+- **The user explicitly throws** (e.g. `throw std::runtime_error("...")`)
+- **C++ exceptions thrown automatically** by the standard library or functions using `throw` (e.g. `std::vector::at()` throws `std::out_of_range`, `std::stoi("abc")` throws `std::invalid_argument`, etc.)
 
-**Không bắt được** các lỗi hệ thống như:  
-- Truy cập bộ nhớ sai (null pointer, buffer overflow, ...)
-- Chia cho 0 với số nguyên
-- Crash do lỗi native code
+**Not caught** are system errors such as:  
+- Invalid memory access (null pointer, buffer overflow, ...)
+- Integer division by zero
+- Crash due to native code errors
 
-Những lỗi này sẽ làm chương trình dừng ngay lập tức, không truyền qua promise chain.
+These errors make the program stop immediately and are not propagated through the promise chain.
 
 */
 

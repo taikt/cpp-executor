@@ -8,40 +8,40 @@
 
 using namespace executor;
 
-// 1. Abstract interface: chiến lược lấy dữ liệu
+// 1. Abstract interface: data-fetching strategy
 class IDataFetcher {
 public:
     virtual ~IDataFetcher() = default;
-    // Có thể ném lỗi; không dùng co_await tại đây (chạy nền)
+    // May throw; do not use co_await here (runs in background)
     virtual int fetch() = 0;
 };
 
-// 2. Triển khai cụ thể: giả lập tác vụ chậm
+// 2. Concrete implementation: simulates a slow task
 class SlowDataFetcher : public IDataFetcher {
 public:
     explicit SlowDataFetcher(int base) : base_(base) {}
     int fetch() override {
         std::cout << "[SlowDataFetcher] Start heavy work...\n";
         std::this_thread::sleep_for(std::chrono::milliseconds(400));
-        // Giả lập tính toán
+        // Simulate computation
         return base_ * 2 + 5;
     }
 private:
     int base_;
 };
 
-// 3. Triển khai khác: có thể ném lỗi
+// 3. Another implementation: may throw
 class FragileFetcher : public IDataFetcher {
 public:
     int fetch() override {
         std::cout << "[FragileFetcher] Attempting fetch...\n";
         std::this_thread::sleep_for(std::chrono::milliseconds(200));
-        // Giả lập lỗi runtime
+        // Simulate a runtime error
         throw std::runtime_error("FragileFetcher: simulated failure");
     }
 };
 
-// 4. Service bất đồng bộ: quản lý chiến lược và expose coroutine API
+// 4. Async service: manages the strategy and exposes a coroutine API
 class AsyncFetchService : public std::enable_shared_from_this<AsyncFetchService> {
 public:
     AsyncFetchService(std::shared_ptr<EventLoop> looper,
@@ -52,29 +52,29 @@ public:
         strategy_ = std::move(strategy);
     }
 
-    // Coroutine trả về dữ liệu
+    // Coroutine that returns data
     Task<int> fetchOnce() {
         std::cout << "[AsyncFetchService] fetchOnce() begin\n";
         int value = 0;
         try {
-            // co_await chạy hàm thành phần (lambda giữ this & strategy)
+            // co_await runs the component function (the lambda captures this & strategy)
             value = co_await looper_->awaitPost([self = shared_from_this()] {
                 return self->strategy_->fetch();
             });
             std::cout << "[AsyncFetchService] fetchOnce() got value=" << value << "\n";
         } catch (const std::exception& ex) {
             std::cout << "[AsyncFetchService] fetchOnce() caught error: " << ex.what() << "\n";
-            value = -1; // fallback đơn giản
+            value = -1; // simple fallback
         }
         co_return value;
     }
 
-    // Coroutine thực hiện nhiều lần và trả về tổng
+    // Coroutine that runs multiple times and returns the sum
     Task<int> fetchAggregate(int times) {
         std::cout << "[AsyncFetchService] fetchAggregate(" << times << ") begin\n";
         int sum = 0;
         for (int i = 0; i < times; ++i) {
-            int v = co_await fetchOnce(); // Gọi coroutine khác (composition)
+            int v = co_await fetchOnce(); // Call another coroutine (composition)
             if (v >= 0) {
                 sum += v;
             } else {
@@ -85,7 +85,7 @@ public:
         co_return sum;
     }
 
-    // Coroutine minh họa thay đổi chiến lược động
+    // Coroutine demonstrating dynamic strategy switching
     Task<void> demoSwitchStrategy() {
         std::cout << "[AsyncFetchService] demoSwitchStrategy begin\n";
         int first = co_await fetchOnce();
@@ -107,18 +107,18 @@ private:
 int main() {
     auto looper = std::make_shared<EventLoop>();
 
-    // Khởi tạo service với chiến lược ban đầu
+    // Initialize the service with the initial strategy
     auto service = std::make_shared<AsyncFetchService>(
         looper,
         std::make_shared<SlowDataFetcher>(10)
     );
 
-    // Tạo các coroutine
+    // Create the coroutines
     auto t1 = service->fetchOnce();
     auto t2 = service->fetchAggregate(3);
     auto t3 = service->demoSwitchStrategy();
 
-    // Start (Task là lazy)
+    // Start (Task is lazy)
     t1.start();
     t2.start();
     t3.start();

@@ -30,7 +30,7 @@ Task<void> demo(std::shared_ptr<EventLoop> looper, std::shared_ptr<Processor> pr
     });
 
     std::cout << "[demo] Final result = " << b << "\n";
-    looper->exit(); // Thoát ngay sau khi hoàn tất
+    looper->exit(); // Exit immediately after completion
     std::cout << "[demo] Done\n";
 }
 
@@ -41,7 +41,7 @@ int main() {
     auto task = demo(looper, processor);
     task.start();
 
-    // Chờ một chút để coroutine chạy
+    // Wait a bit for the coroutine to run
     std::this_thread::sleep_for(std::chrono::milliseconds(150));
     std::cout << "[main] Exit.\n";
     return 0;

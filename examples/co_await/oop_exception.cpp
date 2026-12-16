@@ -15,13 +15,13 @@ public:
     }
     int step2(int v) {
         std::cout << "[Processor::step2] v=" << v << " (will fail)\n";
-        // Giả lập lỗi đơn giản
+        // Simulate a simple error
         throw std::runtime_error("Processor::step2 simulated failure");
-        // return v * 2; // Nếu muốn thử case thành công, bỏ dòng throw ở trên và mở dòng này.
+        // return v * 2; // To try the success case, remove the throw line above and uncomment this line.
     }
 };
 
-// Coroutine: gọi 2 bước, bắt exception tại điểm lỗi
+// Coroutine: call 2 steps, catch the exception at the failing point
 Task<void> demo(std::shared_ptr<EventLoop> looper, std::shared_ptr<Processor> proc) {
     std::cout << "[demo] Begin\n";
 
@@ -46,7 +46,7 @@ int main() {
     auto processor = std::make_shared<Processor>();
 
     auto task = demo(looper, processor);
-    task.start(); // Task là lazy
+    task.start(); // Task is lazy
 
     std::cout << "[main] Started coroutine, waiting...\n";
     std::this_thread::sleep_for(std::chrono::milliseconds(300));
