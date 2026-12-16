@@ -78,7 +78,6 @@ discussion civil and focused on the project.
 | `examples/` | Standalone CMake project with usage examples (coroutines, promises, timers, HTTP) |
 | `uts/` | Unit / stress tests |
 | `benmark/` | Benchmarks, measurement scripts and raw results |
-| `doc/` | Design diagrams (`.puml`, `.drawio`), QA notes, presentation, generated API docs |
 | `docs/i18n/` | Localized READMEs |
 | `docs/assets/` | Repository banner / social preview image |
 
