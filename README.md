@@ -492,6 +492,19 @@ In short:
 
 ---
 
+## Related projects
+
+More open-source projects by the same author:
+
+| Project | What it is |
+|---|---|
+| [Javis Notebook](https://github.com/taikt/javis-notebook) | Open-source NotebookLM alternative — upload documents, RAG chat with citations (FastAPI + React) |
+| [wiki-llm](https://github.com/taikt/wiki-llm) | LLM-powered personal wiki with hybrid RAG — web app, Electron desktop app and VS Code extension |
+| [free-llm-picker](https://github.com/taikt/free-llm-picker) | VS Code extension: use free LLM providers (OpenRouter, Groq, Gemini, NVIDIA NIM…) inside Copilot Chat |
+| [llm-wiki-skill](https://github.com/taikt/llm-wiki-skill) | Agent skill that turns your notes and documents into a personal markdown LLM wiki |
+
+---
+
 ## License
 
 Released under the [MIT License](LICENSE). Free for personal and commercial use.
